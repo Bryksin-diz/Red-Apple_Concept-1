@@ -1940,8 +1940,8 @@ html.reel-dialog-open{overflow:hidden}
   if(!window.Lenis) return;
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var lenis = new Lenis({
-    duration: 1.2,
-    easing: function(t){ return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
+    lerp: 0.22,
+    wheelMultiplier: 1,
     orientation: 'vertical',
     gestureOrientation: 'vertical',
     smoothWheel: true,
@@ -1967,7 +1967,7 @@ html.reel-dialog-open{overflow:hidden}
     if(!target) return;
     e.preventDefault();
     var top = target.getBoundingClientRect().top + window.pageYOffset - 96;
-    lenis.scrollTo(top, { duration: 1.25 });
+    lenis.scrollTo(top, { lerp: 0.22 });
   });
 })();
 </script>
