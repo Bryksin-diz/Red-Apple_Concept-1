@@ -1,0 +1,2356 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Apple_Concept 1</title>
+<style>
+  :root {
+    --red: #FF0000;
+    --fg: #000000;
+    --muted: #595959;
+    --line: rgba(0, 0, 0, .22);
+    --opp: #FFFFFF;
+    --white: #FFFFFF;
+    --black: #000000;
+    --topbar-bg: rgba(255, 255, 255, .64);
+    --font: "Suisse Intl", "Inter", "Helvetica Neue", Arial, sans-serif;
+  }
+  html[data-theme="dark"] {
+    --fg: #FFFFFF;
+    --muted: #A6A6A6;
+    --line: rgba(255, 255, 255, .26);
+    --opp: #000000;
+    --topbar-bg: rgba(0, 0, 0, .55);
+  }
+  html[data-theme="red"] {
+    --fg: #000000;
+    --muted: rgba(0, 0, 0, .68);
+    --line: rgba(0, 0, 0, .35);
+    --opp: #FFFFFF;
+    --topbar-bg: rgba(255, 0, 0, .58);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; padding: 0; max-width: 100%; overflow-x: clip; }
+  body {
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: inherit; }
+  img, svg { display: block; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* ================= WATER BACKGROUND (весь экран) ================= */
+  .water-bg {
+    position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    background: var(--white);
+  }
+  #bg, #liquid, #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #bg { z-index: 0; }
+  #liquid {
+    z-index: 0; pointer-events: none;
+    filter: blur(12px) contrast(22);
+    mix-blend-mode: multiply;
+    will-change: filter;
+  }
+  #gl { z-index: 0; display: none; pointer-events: none; }
+  .veil {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: var(--black); opacity: 0;
+    transition: opacity .16s ease, background-color .16s ease;
+  }
+  html[data-theme="dark"] .veil { opacity: 1; background: var(--black); }
+  html[data-theme="red"] .veil { opacity: 1; background: var(--red); }
+  /* с WebGL тема отражена в самой воде: завеса не скрывает фон */
+  html.has-webgl[data-theme="dark"] .veil,
+  html.has-webgl[data-theme="red"] .veil { opacity: 0; }
+  /* 2D-фолбэк без WebGL: тёмная вода инверсией, красные круги поверх */
+  html:not(.has-webgl)[data-theme="dark"] .veil { opacity: 0; }
+  html:not(.has-webgl)[data-theme="dark"] #bg { filter: invert(1); }
+  html:not(.has-webgl)[data-theme="dark"] #liquid { mix-blend-mode: screen; }
+  html[data-theme="red"] .logo .r { color: #000000; }
+  html[data-theme="red"] .footer .logo .r { color: var(--red); }
+  html[data-theme="red"] .site-top .btn { background: #000000; border-color: #000000; color: #FFFFFF; }
+  html[data-theme="red"] .site-top .btn:hover { background: #FFFFFF; border-color: #000000; color: #000000; }
+
+  /* ================= BUTTONS (pill, polished) ================= */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    height: 54px; padding: 0 30px;
+    border: 1px solid transparent; border-radius: 999px;
+    background: var(--red); color: #000000;
+    font-family: inherit; font-weight: 700; font-size: 12px; letter-spacing: .09em;
+    line-height: 1; text-transform: uppercase; text-decoration: none; white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(255, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .3);
+    transition: transform .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover { transform: translateY(-2px); background: #000000; border-color: #000000; color: #FFFFFF; box-shadow: 0 14px 30px rgba(0, 0, 0, .2); }
+  .btn:active { transform: translateY(0) scale(.985); }
+  .btn:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
+  .btn-arrow::after { content: "→"; font-size: 16px; line-height: 1; margin-left: 2px; transition: transform .2s ease; }
+  .btn-arrow:hover::after { transform: translateX(4px); }
+  .btn-ghost {
+    background: rgba(255, 255, 255, .45); border-color: var(--fg); color: var(--fg);
+    box-shadow: none;
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .btn-ghost:hover { background: var(--fg); border-color: var(--fg); color: var(--opp); box-shadow: 0 12px 26px rgba(0, 0, 0, .14); }
+  .btn-sm { height: 42px; padding: 0 20px; font-size: 10px; box-shadow: none; }
+  .btn-white { background: var(--white); border-color: var(--white); color: #000000; box-shadow: 0 10px 24px rgba(0, 0, 0, .18); }
+  .btn-white:hover { background: #000000; border-color: #000000; color: #FFFFFF; }
+  .btn-outline-red { background: transparent; border-color: #000000; color: #000000; box-shadow: none; }
+  .btn-outline-red:hover { background: #000000; border-color: #000000; color: #FFFFFF; }
+
+  /* ================= HEADER (full width, auto-hide on scroll down) ================= */
+  .site-top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20; height: 88px;
+    display: flex; align-items: center;
+    transform: translateY(0);
+    transition: transform .3s ease, background-color .2s ease, backdrop-filter .2s ease;
+  }
+  .site-top.is-hidden { transform: translateY(-110%); }
+  .site-top.is-blurred {
+    background: var(--topbar-bg);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+    backdrop-filter: blur(16px) saturate(1.15);
+    border-bottom: 1px solid var(--line);
+  }
+  .layout {
+    width: calc(100% - 48px); max-width: none; margin: 0 auto;
+    display: grid; grid-template-columns: minmax(250px, 33%) minmax(0, 1fr); gap: 28px;
+  }
+  .rail { min-width: 0; }
+  .main-col { min-width: 0; }
+  .site-top .layout {
+    width: 100%; max-width: none; margin: 0; padding: 0 40px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .site-top .rail { width: auto; flex: none; }
+  .site-top .main-col { display: flex; align-items: center; justify-content: flex-end; gap: 36px; flex: 1; }
+  .logo {
+    font-weight: 800; font-size: 24px; letter-spacing: -.02em; line-height: 1;
+    text-decoration: none; white-space: nowrap; color: var(--fg);
+  }
+  .logo .r { color: var(--red); }
+  .logo-mark { display: inline-flex; align-items: center; height: 72px; }
+  .site-logo { display: block; height: 100%; width: auto; color: var(--fg); overflow: visible; }
+  .site-logo path { fill: currentColor; }
+  .site-logo .site-logo-circle { fill: var(--red); }
+  html[data-theme="red"] .site-logo .site-logo-circle { fill: #000000; }
+  .nav { display: flex; align-items: center; gap: 26px; }
+  .nav a { font-size: 13px; line-height: 1.2; text-decoration: none; white-space: nowrap; transition: color .18s ease; }
+  .nav a:hover, .nav a:focus-visible { color: var(--red); }
+  .top-actions { display: flex; align-items: center; gap: 20px; }
+  .top-actions .lang { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-decoration: none; }
+  .top-actions .enter { font-size: 13px; text-decoration: none; }
+  .top-actions .enter:hover, .top-actions .lang:hover { color: var(--red); }
+
+  /* ================= PAGE / CHAPTER GRID ================= */
+  .page { position: relative; z-index: 2; }
+  .chapter { position: relative; padding: 140px 0 110px; }
+  .chapter .rail { position: sticky; top: 118px; align-self: start; }
+  .kicker {
+    margin: 0; font-size: 11px; font-weight: 800; letter-spacing: .12em;
+    line-height: 1.4; color: var(--muted); text-transform: uppercase;
+  }
+  .kicker.accent { color: var(--red); }
+  .rail-title {
+    margin: 0; font-size: clamp(28px, 3.1vw, 52px); line-height: .94;
+    letter-spacing: -.025em; font-weight: 800; text-transform: uppercase;
+    overflow-wrap: break-word;
+  }
+  .rail-note { margin: 22px 0 0; font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--muted); line-height: 1.5; }
+  .label {
+    margin: 0 0 16px; font-size: 11px; font-weight: 800; letter-spacing: .12em;
+    line-height: 1.4; color: var(--muted); text-transform: uppercase;
+  }
+  .rule { height: 1px; background: var(--line); margin: 34px 0; border: 0; }
+  .cols2 { columns: 2; column-gap: 44px; }
+  .body-p { margin: 0 0 16px; font-size: 17px; line-height: 1.45; break-inside: avoid; }
+  .intro-p { margin: 0 0 16px; font-size: 21px; line-height: 1.38; letter-spacing: -.005em; break-inside: avoid; }
+  .lead-muted { color: var(--muted); }
+
+  /* ================= HERO (классическая верстка) ================= */
+  .classic-wrap { width: calc(100% - 48px); max-width: none; margin: 0 auto; }
+  .hero { min-height: 100svh; padding: 124px 0 26px; display: flex; flex-direction: column; }
+  .hero-main-wrap { flex: 1 0 auto; }
+  .hero-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px;
+    font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--muted);
+  }
+  .hero-meta .meta-live { display: inline-flex; align-items: center; gap: 9px; color: var(--fg); font-weight: 800; }
+  .hero-meta .meta-live::before {
+    content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--red); flex: none;
+    box-shadow: 0 0 0 4px rgba(255, 0, 0, .14);
+  }
+  h1 {
+    margin: 24px 0 0;
+    font-size: clamp(40px, 6.2vw, 96px);
+    line-height: .9; letter-spacing: -.035em; font-weight: 800; text-transform: uppercase;
+  }
+  .hero-divider { position: relative; height: 1px; background: var(--line); margin: 32px 0 30px; }
+  .hero-divider::before {
+    content: ""; position: absolute; left: 0; top: 50%; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--red); transform: translateY(-50%);
+    box-shadow: 0 0 0 5px rgba(255, 0, 0, .12);
+  }
+  .hero-bottom { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: start; }
+  .lead { margin: 0 0 14px; font-size: clamp(26px, 2.4vw, 38px); line-height: 1.16; letter-spacing: -.02em; font-weight: 800; }
+  .lead-sub { margin: 0; max-width: 560px; font-size: 17px; line-height: 1.5; color: var(--muted); }
+  .live { display: flex; align-items: flex-start; gap: 13px; }
+  .live-dot { width: 13px; height: 13px; margin-top: 4px; border-radius: 50%; background: var(--red); flex: none; animation: pulse 1.8s ease-out infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, .55); }
+    70% { box-shadow: 0 0 0 12px rgba(255, 0, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+  }
+  .live-title { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: .05em; line-height: 1.3; }
+  .live-sub { margin: 6px 0 0; font-size: 13px; letter-spacing: .045em; line-height: 1.35; }
+  .live-sub .days { color: var(--red); font-weight: 700; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 28px; }
+  .link-all {
+    display: inline-block; margin-left: 4px; padding-bottom: 6px; border-bottom: 2px solid var(--red);
+    font-size: 13px; font-weight: 800; line-height: 1.3; text-decoration: none;
+    transition: color .18s ease, border-color .18s ease;
+  }
+  .link-all:hover { color: var(--red); border-color: var(--fg); }
+  .link-all:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
+  .hero-stage-panel { position: relative; padding: 4px 0 0 32px; border-left: 1px solid var(--line); }
+  .hero-stage-panel .label { margin-bottom: 14px; }
+  .period-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; }
+  .period-step { border-top: 1px solid var(--line); padding-top: 10px; font-size: 11px; line-height: 1.35; color: var(--muted); }
+  .period-step b { display: block; font-size: 12px; font-weight: 800; color: var(--fg); margin-bottom: 4px; }
+  .period-step.active { border-top-color: var(--red); color: var(--fg); }
+  .period-step.active b { color: var(--red); }
+  .hero-facts { margin: 22px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  .hero-facts span { color: var(--fg); font-weight: 700; }
+  .hero-foot-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    padding: 18px 0 2px; border-top: 1px solid var(--line);
+    font-size: 11px; font-weight: 800; letter-spacing: .12em; line-height: 1.3;
+  }
+  .scroll-cue { font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+  .foot-right { display: flex; align-items: center; justify-content: flex-end; gap: 20px; }
+  .hint { color: var(--muted); text-align: right; font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+  .bg-toggle {
+    padding: 7px 10px; border: 1px solid var(--fg); border-radius: 0;
+    background: transparent; color: var(--fg);
+    font-family: inherit; font-size: 10px; font-weight: 800; letter-spacing: .1em; line-height: 1.2;
+    text-transform: uppercase; cursor: pointer;
+    transition: background-color .18s ease, color .18s ease;
+  }
+  .bg-toggle:hover { background: var(--fg); color: var(--opp); }
+  .bg-toggle:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  .bg-toggle[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #000000; }
+
+  /* ================= TICKER ================= */
+  .ticker {
+    position: relative; z-index: 2; background: var(--red); color: #000000; overflow: hidden;
+    white-space: nowrap; padding: 14px 0; font-size: 13px; font-weight: 800; letter-spacing: .12em; line-height: 1.2;
+  }
+  .ticker-track { display: inline-flex; gap: 44px; width: max-content; animation: marquee 26s linear infinite; will-change: transform; }
+  .ticker:hover .ticker-track { animation-play-state: paused; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ================= WHY ================= */
+  .adv-list { border-top: 1px solid var(--line); }
+  .adv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .adv { display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-items: start; }
+  .adv .num { grid-row: 1 / span 2; padding-top: 3px; font-size: 11px; font-weight: 800; letter-spacing: .06em; line-height: 1.2; color: var(--red); }
+  .adv h3 { margin: 0 0 6px; font-size: 16px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; text-transform: uppercase; }
+  .adv p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .stat { padding: 18px 14px 18px 0; border-right: 1px solid var(--line); }
+  .stat:last-child { border-right: 0; }
+  .stat b { display: block; font-size: clamp(24px, 2.6vw, 40px); font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+  .stat span { display: block; margin-top: 8px; font-size: 10px; font-weight: 800; letter-spacing: .08em; line-height: 1.35; color: var(--muted); }
+
+  /* ================= PRICING ================= */
+  .ptable { margin-top: 6px; border-top: 1px solid var(--line); }
+  .phead, .prow {
+    display: grid; grid-template-columns: 1.45fr .95fr .9fr .45fr .9fr;
+    gap: 10px; align-items: center; padding: 12px; padding-left: 12px; padding-right: 12px;
+  }
+  .phead { font-size: 10px; font-weight: 800; letter-spacing: .1em; color: var(--muted); border-bottom: 1px solid var(--line); padding-top: 10px; padding-bottom: 10px; }
+  .prow { padding-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .prow.active { background: var(--red); color: #000000; border-bottom-color: #000000; }
+  .prow.active .pnum, .prow.active .pd-status, .prow.active .pd-eur, .prow.active .pd-dates, .prow.active .pname, .prow.active .pd-price { color: #000000; }
+  .pc-period { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .pnum { font-size: 12px; font-weight: 800; color: var(--muted); flex: none; }
+  .pname { font-size: 19px; font-weight: 800; letter-spacing: -.015em; line-height: 1.1; text-transform: uppercase; }
+  .pd-pr, .pd-dates { font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .pd-price { font-size: 26px; font-weight: 800; letter-spacing: -.025em; line-height: 1; white-space: nowrap; }
+  .pd-eur { font-size: 15px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+  .pd-status { font-size: 10px; font-weight: 800; letter-spacing: .06em; line-height: 1.3; color: var(--muted); }
+  .price-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px; }
+  .price-notes h3 { margin: 0 0 8px; font-size: 10px; font-weight: 800; letter-spacing: .1em; color: var(--muted); }
+  .price-notes p { margin: 0; font-size: 14px; line-height: 1.45; }
+
+  /* ================= STAGES ================= */
+  .stages-head-right { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 14px; }
+  .morph-strip { display: flex; align-items: center; gap: 10px; height: 48px; }
+  .morph-strip i { position: relative; display: block; width: 42px; height: 42px; border-radius: 50%; background: var(--red); flex: none; overflow: hidden; }
+  .morph-strip i::after { content: ""; position: absolute; top: 0; width: 42px; height: 42px; border-radius: 50%; background: #000000; left: 18px; }
+  .morph-strip i:nth-child(1)::after { display: none; }
+  .morph-strip i:nth-child(3)::after { left: 8px; }
+  .morph-strip i:nth-child(3)::before { content: ""; position: absolute; top: 6px; left: 31px; width: 30px; height: 30px; border-radius: 50%; background: var(--red); z-index: 1; }
+  .morph-strip i:nth-child(4) { background: transparent; border: 2px solid var(--red); }
+  .morph-strip i:nth-child(4)::after { display: none; }
+  .morph-strip i:nth-child(4)::before { content: ""; position: absolute; top: 16px; left: 16px; width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
+  .stage-list { border-top: 1px solid var(--line); }
+  .stage { display: grid; grid-template-columns: 48px 1fr 138px 104px; gap: 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .stage.active { background: var(--red); color: #000000; padding-left: 12px; padding-right: 12px; }
+  .stage.active .stage-num, .stage.active .stage-title, .stage.active .stage-desc, .stage.active .stage-date, .stage.active .stage-status { color: #000000; }
+  .stage-num { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1; color: var(--red); }
+  .stage-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -.015em; line-height: 1.08; text-transform: uppercase; }
+  .stage-desc { margin: 5px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+  .stage-date { font-size: 15px; font-weight: 800; letter-spacing: -.005em; line-height: 1.2; white-space: nowrap; }
+  .stage-status { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-align: right; line-height: 1.3; }
+
+  /* ================= DIRECTIONS ================= */
+  .dir-list { border-top: 1px solid var(--line); }
+  .dir {
+    display: grid; grid-template-columns: 48px 210px 1fr 34px; gap: 16px; align-items: center;
+    padding: 20px 0; border-bottom: 1px solid var(--line); text-decoration: none;
+    transition: color .18s ease, padding .18s ease;
+  }
+  .dir-num { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1; color: var(--red); }
+  .dir-title { font-size: 23px; font-weight: 800; letter-spacing: -.018em; line-height: 1.05; text-transform: uppercase; }
+  .dir-desc { font-size: 14px; line-height: 1.4; color: var(--muted); }
+  .dir-arrow { font-size: 24px; font-weight: 800; line-height: 1; text-align: right; }
+  .dir:hover { padding-left: 10px; color: var(--red); }
+  .dir:hover .dir-desc { color: var(--fg); }
+  .dir:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+  .link-underline { display: inline-block; padding-bottom: 6px; border-bottom: 2px solid var(--red); font-size: 14px; font-weight: 800; text-decoration: none; line-height: 1.3; margin-top: 4px; }
+  .link-underline:hover { color: var(--red); }
+
+  /* ================= WINNERS ================= */
+  .win-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 4px; }
+  .win { display: block; text-decoration: none; }
+  .poster { position: relative; height: 215px; overflow: hidden; }
+  .poster .disc { position: absolute; border-radius: 50%; }
+  .poster .label { position: absolute; left: 20px; bottom: 18px; display: flex; align-items: center; gap: 7px; margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .08em; z-index: 2; }
+  .poster .label::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .p-black { background: #000000; color: #FFFFFF; }
+  .p-red { background: var(--red); color: #000000; }
+  .p-black .disc.red { background: var(--red); }
+  .p-black .disc.white { background: #FFFFFF; }
+  .p-black .disc.ring { background: transparent; border: 2px solid #FFFFFF; }
+  .p-red .disc.white { background: #FFFFFF; }
+  .win-meta { margin: 14px 0 0; font-size: 11px; font-weight: 800; letter-spacing: .06em; line-height: 1.35; color: var(--muted); }
+  .win-title { margin: 7px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.08; }
+  .win-agency { margin: 5px 0 0; font-size: 14px; line-height: 1.35; color: var(--muted); }
+  .win:hover .win-title { color: var(--red); }
+
+  /* ================= REVIEWS ================= */
+  .rev-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+  .rev-controls { display: flex; align-items: center; gap: 10px; }
+  .round-btn {
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--fg);
+    background: transparent; color: var(--fg); font-size: 17px; font-weight: 800; line-height: 1;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    transition: background-color .18s ease, color .18s ease, transform .18s ease;
+  }
+  .round-btn:hover { background: var(--fg); color: var(--opp); transform: translateY(-2px); }
+  .round-btn:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+  .round-btn.next { background: var(--red); border-color: var(--red); color: #000000; }
+  .round-btn.next:hover { background: var(--white); border-color: var(--white); color: #000000; }
+  .rev-counter { font-size: 11px; font-weight: 800; letter-spacing: .06em; margin-left: 4px; }
+  .rev-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start; }
+  .rev-featured { background: var(--red); color: #000000; padding: 26px 28px; }
+  .rev-featured .rev-quote, .rev-featured .rev-name, .rev-featured .rev-role { color: #000000; }
+  .rev-featured .rev-role { color: rgba(0, 0, 0, .72); }
+  .rev-quote-mark { display: block; font-size: 72px; font-weight: 800; line-height: .7; height: 46px; color: #FFFFFF; }
+  .rev-quote { margin: 8px 0 0; font-size: 22px; line-height: 1.32; letter-spacing: -.007em; min-height: 4.6em; }
+  .rev-author { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; background: #000000; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; flex: none; }
+  .avatar.red { background: var(--red); color: #000000; }
+  .rev-name { font-size: 15px; font-weight: 800; line-height: 1.2; }
+  .rev-role { margin-top: 3px; font-size: 12px; line-height: 1.35; color: var(--muted); }
+  .rev-side { display: flex; flex-direction: column; gap: 18px; }
+  .rev-card { border: 1px solid var(--line); padding: 20px; }
+  .rev-card .quote { margin: 0; font-size: 15px; line-height: 1.42; color: var(--fg); }
+  .rev-card .rev-author { margin-top: 12px; gap: 10px; }
+  .rev-card .avatar { width: 36px; height: 36px; font-size: 13px; }
+  .rev-card .rev-name { font-size: 14px; }
+  .rev-card .rev-role { font-size: 11px; }
+
+  /* ================= CTA ================= */
+  .cta { padding: 130px 0 120px; }
+  .cta .rail-title { font-size: clamp(30px, 3.4vw, 58px); }
+  .cta-kicker-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 11px; font-weight: 800; letter-spacing: .1em; line-height: 1.4; text-transform: uppercase; }
+  .cta-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-top: 32px; }
+  .cta-link { font-size: 14px; font-weight: 800; text-decoration: none; padding-bottom: 6px; border-bottom: 2px solid #000000; }
+  .cta-link:hover { border-color: #FFFFFF; }
+  .cta-note { margin: 26px 0 0; max-width: 620px; font-size: 20px; line-height: 1.4; }
+
+  /* ================= JURY / PARTNERS / SUBSCRIBE ================= */
+  .stats.stats-four { grid-template-columns: repeat(4, 1fr); }
+  .partners-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+  }
+  .partners-grid span {
+    display: flex; align-items: center; justify-content: center; min-height: 108px; padding: 20px;
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    font-size: clamp(20px, 2.2vw, 30px); font-weight: 800; letter-spacing: -.02em; line-height: 1; text-transform: uppercase;
+  }
+  .subscribe-form { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; max-width: 640px; }
+  .subscribe-form input {
+    flex: 1 1 240px; min-width: 0; height: 54px; padding: 0 24px;
+    border: 1px solid #000000; border-radius: 999px; background: rgba(255, 255, 255, .94);
+    color: #000000; font-family: inherit; font-size: 14px; outline: none;
+  }
+  .subscribe-form input::placeholder { color: rgba(0, 0, 0, .55); }
+  .subscribe-form input:focus { box-shadow: 0 0 0 3px rgba(0, 0, 0, .28); }
+  .subscribe-form .btn { flex: 0 0 auto; }
+
+  /* ================= FOOTER ================= */
+  .footer { position: relative; z-index: 2; background: #000000; color: #FFFFFF; padding: 72px 0 36px; }
+  .footer .wrap { width: min(1440px, calc(100% - 80px)); margin: 0 auto; }
+  .footer-top { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 36px; }
+  .footer-brand .logo { color: #FFFFFF; }
+  .footer-brand p { margin: 14px 0 0; max-width: 280px; font-size: 13px; line-height: 1.5; color: #A6A6A6; }
+  .footer-brand a.mail { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 800; color: var(--red); text-decoration: none; }
+  .footer-col h4 { margin: 0 0 12px; font-size: 10px; font-weight: 800; letter-spacing: .12em; color: var(--red); }
+  .footer-col a { display: block; margin-bottom: 8px; font-size: 13px; line-height: 1.4; text-decoration: none; }
+  .footer-col a:hover { color: var(--red); }
+  .footer-line { margin: 32px 0 0; border: 0; border-top: 1px solid rgba(255, 255, 255, .25); }
+  .footer-legal { display: flex; justify-content: space-between; gap: 24px; margin-top: 24px; font-size: 11px; line-height: 1.4; color: #A6A6A6; }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1180px) {
+    .nav { gap: 18px; }
+    .nav a { font-size: 12px; }
+    .layout { width: calc(100% - 40px); gap: 24px; }
+    .dir { grid-template-columns: 42px 180px 1fr 30px; }
+    .dir-title { font-size: 20px; }
+    .stage { grid-template-columns: 42px 1fr 124px 92px; }
+  }
+  @media (max-width: 900px) {
+    .layout, .footer .wrap, .classic-wrap { width: calc(100% - 40px); }
+    .layout { grid-template-columns: 1fr; gap: 22px; }
+    .site-top { height: 72px; }
+    .site-top .layout { padding: 0 20px; gap: 12px; }
+    .site-top .main-col { justify-content: flex-end; gap: 14px; }
+    .site-top .rail .logo { display: inline-flex; }
+    .logo-mark { height: 52px; }
+    .nav, .top-actions .lang { display: none; }
+    .chapter { padding: 96px 0 76px; }
+    .chapter .rail { position: static; }
+    .rail-title { font-size: clamp(30px, 8.6vw, 46px); margin-top: 0; }
+    .hero { padding: 102px 0 22px; min-height: 0; }
+    h1 { font-size: clamp(28px, 8vw, 42px); line-height: .95; margin-top: 18px; }
+    .hero-divider { margin: 24px 0 22px; }
+    .hero-bottom { grid-template-columns: 1fr; gap: 28px; }
+    .hero-stage-panel { border-left: 0; border-top: 1px solid var(--line); padding: 22px 0 0; }
+    .period-steps { grid-template-columns: repeat(2, 1fr); }
+    .lead { font-size: 22px; }
+    .hero-foot-row { padding-top: 14px; }
+    .hint { display: none; }
+    .cols2 { columns: 1; }
+    .intro-p { font-size: 18px; }
+    .body-p { font-size: 15px; }
+    .adv-row { grid-template-columns: 1fr; gap: 22px; padding: 18px 0; }
+    .stats, .stats.stats-four { grid-template-columns: repeat(2, 1fr); }
+    .stat { border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 0; }
+    .stat:nth-last-child(-n+1) { border-bottom: 0; }
+    .phead { display: none; }
+    .prow {
+      grid-template-columns: 1fr auto; gap: 6px 14px; padding: 15px 12px;
+      grid-template-areas: "period period" "dates status" "price eur";
+    }
+    .pc-period { grid-area: period; }
+    .pd-dates { grid-area: dates; }
+    .pd-status { grid-area: status; text-align: right; }
+    .pd-price { grid-area: price; }
+    .pd-eur { grid-area: eur; text-align: right; }
+    .pname { font-size: 18px; }
+    .pd-price { font-size: 24px; }
+    .price-notes { grid-template-columns: 1fr; gap: 18px; margin-top: 24px; }
+    .stages-head-right { display: none; }
+    .stage { grid-template-columns: 40px 1fr; gap: 4px 12px; padding: 15px 0; }
+    .stage.active { padding-left: 10px; padding-right: 10px; }
+    .stage-num { font-size: 20px; grid-row: 1 / span 2; align-self: start; }
+    .stage-title { font-size: 17px; }
+    .stage-desc { font-size: 13px; }
+    .stage-date { font-size: 14px; }
+    .stage-status { text-align: left; }
+    .dir { grid-template-columns: 38px 1fr 28px; gap: 4px 12px; padding: 16px 0; }
+    .dir-num { font-size: 20px; grid-row: 1 / span 2; align-self: start; }
+    .dir-title { font-size: 19px; }
+    .dir-desc { grid-column: 2 / 3; font-size: 13px; }
+    .dir-arrow { grid-column: 3; grid-row: 1; font-size: 21px; }
+    .win-grid { grid-template-columns: 1fr; gap: 28px; }
+    .poster { height: 200px; }
+    .rev-top { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .rev-grid { grid-template-columns: 1fr; }
+    .rev-featured { padding: 22px 20px; }
+    .rev-quote { font-size: 20px; min-height: 0; }
+    .rev-side { gap: 16px; }
+    .cta { padding: 80px 0 76px; }
+    .cta-kicker-row { flex-direction: column; align-items: flex-start; gap: 6px; font-size: 11px; }
+    .cta-note { font-size: 17px; }
+    .partners-grid { grid-template-columns: repeat(2, 1fr); }
+    .partners-grid span { min-height: 84px; font-size: 20px; }
+    .subscribe-form input { flex-basis: 100%; }
+    .subscribe-form .btn { width: 100%; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 26px 22px; }
+    .footer-brand { grid-column: 1 / -1; }
+    .footer-legal { flex-direction: column; gap: 6px; }
+  }
+  @media (max-width: 520px) {
+    .hero-actions { align-items: stretch; }
+    .hero-actions .btn { width: 100%; }
+    .link-all { margin-top: 2px; }
+    .top-actions .enter { display: none; }
+    .btn-sm { padding: 0 12px; font-size: 10px; }
+    .logo { font-size: 21px; }
+    .live-title { font-size: 15px; }
+    .live-sub { font-size: 12px; }
+    .cta-actions .btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    .live-dot { animation: none; }
+    .ticker-track { animation: none; }
+  }
+
+
+  /* ================= HERO REEL (37 сезон: превью слева → большой кадр на скролле) ================= */
+  .chapter.hero.hero-reel-section {
+    --reel-w: clamp(280px, 27vw, 390px);
+    position: relative;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    display: block;
+    overflow: visible;
+  }
+  .hero-reel-pin {
+    position: relative;
+    top: auto;
+    height: calc(200svh + 53px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(110px, 13.6vh, 136px) 24px clamp(22px, 3vh, 32px);
+    overflow: visible;
+    --reel-overlay: 0;
+  }
+  .hero-reel-intro {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    text-align: center;
+    will-change: transform, opacity;
+  }
+  .hero-reel-section h1 {
+    width: 100%;
+    margin: 0;
+    text-align: left;
+    font-size: clamp(42px, 5.3vw, 100px);
+    line-height: .94;
+    letter-spacing: -.045em;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .hero-line { display: block; white-space: nowrap; }
+  .hero-line-1 { padding-left: 21.04%; }
+  .hero-line-2 { padding-left: 7.38%; }
+  .hero-line-3 { padding-left: .27%; }
+  .hero-line-4 { padding-left: 32.48%; }
+  .reel-window {
+    width: 100%;
+    margin: clamp(76px, 7.3vw, 108px) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 9px;
+    font-size: clamp(12px, .95vw, 16px);
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: .005em;
+  }
+  .reel-window-sep { color: var(--muted); opacity: .55; }
+  .reel-window-left { color: var(--red); }
+  .reel-now {
+    width: 100%;
+    margin: 4px 0 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-size: clamp(13px, 1.08vw, 17px);
+    line-height: 1.35;
+    font-weight: 800;
+  }
+  .reel-now-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 4px rgba(255, 0, 0, .14);
+    flex: none;
+  }
+  .reel-status-title {
+    width: 100%;
+    margin: 5px 0 0;
+    font-size: clamp(28px, 2.8vw, 46px);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: -.025em;
+  }
+  .reel-actions {
+    width: 100%;
+    margin-top: clamp(16px, 2vh, 22px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .hero-reel-section .reel-actions .btn { height: 48px; padding: 0 28px; font-size: 11px; }
+  .reel-actions .link-all {
+    margin-left: 10px;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: .09em;
+  }
+  .reel-status-block {
+    width: max-content;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .reel-status-block .reel-window,
+  .reel-status-block .reel-now,
+  .reel-status-block .reel-status-title,
+  .reel-status-block .reel-actions {
+    width: auto;
+    max-width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .hero-reel-lower {
+    position: absolute;
+    top: calc(100svh + 77px);
+    left: 24px;
+    right: 24px;
+    z-index: 2;
+    width: auto;
+    margin-top: 0;
+    display: grid;
+    grid-template-columns: minmax(250px, 33%) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .hero-reel-slot {
+    grid-column: 1;
+    grid-row: 1;
+    width: var(--reel-w);
+    max-width: 100%;
+    aspect-ratio: 180 / 113;
+    visibility: hidden;
+  }
+  .hero-reel-stats {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: clamp(14px, 2vw, 36px);
+    padding-top: clamp(2px, .6vh, 8px);
+  }
+  .reel-stat { min-width: 0; }
+  .reel-stat b {
+    display: block;
+    font-size: clamp(32px, 3.95vw, 68px);
+    line-height: .9;
+    letter-spacing: -.035em;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .reel-stat span {
+    display: block;
+    margin-top: clamp(8px, 1.3vh, 14px);
+    max-width: 170px;
+    font-size: clamp(8px, .68vw, 12px);
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: .075em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .hero-reel {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    display: block;
+    width: var(--reel-w);
+    max-width: 100%;
+    aspect-ratio: 180 / 113;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+    will-change: transform, width, height;
+  }
+  .hero-reel-section.is-reel-motion .hero-reel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+  .hero-reel-media { position: absolute; inset: 0; display: block; overflow: hidden; }
+  .hero-reel-media img,
+  .hero-reel-media video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center 48%;
+    transform: scale(1.012);
+    transition: transform .75s cubic-bezier(.2, .8, .2, 1);
+    background: #000;
+  }
+  .hero-reel:hover .hero-reel-media img,
+  .hero-reel:hover .hero-reel-media video { transform: scale(1.045); }
+  .hero-reel-shade {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: linear-gradient(180deg, rgba(0, 0, 0, .08) 0%, rgba(0, 0, 0, .12) 42%, rgba(0, 0, 0, .82) 100%);
+    opacity: var(--reel-overlay);
+    pointer-events: none;
+  }
+  .hero-reel-copy {
+    position: absolute;
+    left: clamp(20px, 3vw, 48px);
+    bottom: clamp(20px, 4vh, 44px);
+    max-width: min(780px, 58%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: clamp(13px, 1.02vw, 16px);
+    line-height: 1.48;
+    font-weight: 500;
+    letter-spacing: .002em;
+    color: rgba(255, 255, 255, .92);
+    opacity: var(--reel-overlay);
+    transform: translateY(calc((1 - var(--reel-overlay)) * 14px));
+    pointer-events: none;
+  }
+  .hero-reel-copy span { display: block; }
+  .hero-reel-play {
+    position: absolute;
+    left: 50%;
+    top: 49%;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    opacity: var(--reel-overlay);
+    pointer-events: none;
+  }
+  .hero-reel-play-inner {
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--red);
+    font-size: clamp(13px, 1.05vw, 17px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, .35);
+    transition: border-color .2s ease;
+  }
+  .hero-reel:hover .hero-reel-play-inner { border-color: #fff; }
+  .hero-reel:focus-visible { outline: 3px solid var(--red); outline-offset: 4px; }
+  .reel-dialog {
+    width: min(1120px, calc(100vw - 48px));
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #050505;
+    color: #fff;
+    overflow: hidden;
+  }
+  .reel-dialog::backdrop {
+    background: rgba(0, 0, 0, .78);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .reel-dialog-inner { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+  .reel-dialog-inner video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    background: #000;
+  }
+  .reel-dialog-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .45);
+    color: #fff;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .reel-dialog-close:hover { background: #fff; color: #000; border-color: #fff; }
+  .reel-dialog-close:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+  .reel-dialog-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 20px 18px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .reel-dialog-caption b { font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+  .reel-dialog-caption span { color: #A6A6A6; font-size: 12px; }
+  html.reel-dialog-open { overflow: hidden; }
+  @media (min-width: 901px) and (max-height: 840px) {
+    .hero-reel-section { --reel-w: clamp(260px, 27vw, 360px); }
+    .hero-reel-pin { padding-top: 92px; padding-bottom: 16px; }
+    .hero-reel-section h1 { font-size: clamp(40px, min(4.7vw, 6.7vh), 76px); line-height: .92; }
+    .reel-window { margin-top: clamp(70px, 10vh, 92px); }
+    .reel-status-title { font-size: clamp(26px, 2.4vw, 38px); }
+    .reel-actions { margin-top: 14px; }
+    .hero-reel-section .reel-actions .btn { height: 44px; }
+    .reel-stat b { font-size: clamp(30px, 3.35vw, 52px); }
+  }
+  @media (max-width: 900px) {
+    .chapter.hero.hero-reel-section { --reel-w: clamp(128px, 36vw, 200px); height: auto; min-height: 0; }
+    .hero-reel-pin { padding: 86px 20px 18px; height: auto; min-height: 0; }
+    .reel-status-block { width: 100%; align-items: center; text-align: center; }
+    .reel-status-block .reel-window,
+    .reel-status-block .reel-now,
+    .reel-status-block .reel-status-title,
+    .reel-status-block .reel-actions { width: 100%; justify-content: center; text-align: center; }
+    .hero-reel-section h1 { font-size: clamp(23px, 6.8vw, 40px); line-height: .97; letter-spacing: -.03em; }
+    .hero-line-1 { padding-left: 12%; }
+    .hero-line-2 { padding-left: 4%; }
+    .hero-line-3 { padding-left: 0; }
+    .hero-line-4 { padding-left: 10%; }
+    .reel-window { margin-top: 20px; font-size: 12px; gap: 1px 7px; }
+    .reel-now { margin-top: 7px; gap: 7px; font-size: 13px; }
+    .reel-status-title { margin-top: 5px; font-size: clamp(24px, 6.8vw, 34px); }
+    .reel-actions { margin-top: 16px; gap: 10px; }
+    .hero-reel-section .reel-actions .btn { height: 46px; padding: 0 22px; font-size: 10px; }
+    .reel-actions .link-all { margin-left: 0; font-size: 10px; }
+    .hero-reel-lower {
+      position: static;
+      top: auto;
+      left: auto;
+      right: auto;
+      width: 100%;
+      margin-top: 28px;
+      grid-template-columns: var(--reel-w) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+      min-height: calc(100svh - 48px);
+    }
+    .hero-reel-slot { aspect-ratio: 180 / 113; }
+    .hero-reel-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; padding-top: 0; }
+    .reel-stat b { font-size: clamp(22px, 6.4vw, 34px); }
+    .reel-stat span { margin-top: 4px; max-width: none; font-size: clamp(7px, 2.05vw, 9px); line-height: 1.3; letter-spacing: .05em; }
+    .reel-stat:last-child { grid-column: 1 / -1; }
+    .reel-stat:last-child span { max-width: 185px; }
+    .hero-reel-copy { left: 16px; bottom: 16px; max-width: 68%; gap: 7px; font-size: 11px; line-height: 1.42; }
+    .hero-reel-play { top: 42%; }
+    .hero-reel-play-inner { font-size: 11px; }
+    .reel-dialog { width: calc(100vw - 20px); }
+  }
+  @media (max-width: 520px) {
+    .hero-reel-section .reel-actions { flex-direction: column; align-items: stretch; width: 100%; }
+    .hero-reel-section .reel-actions .btn { width: 100%; }
+    .reel-actions .link-all { align-self: center; margin-top: 2px; }
+    .reel-dialog-caption { flex-direction: column; align-items: flex-start; gap: 6px; }
+  }
+
+</style>
+</head>
+<body>
+<!-- ================= ФОН С ВОДОЙ (фиксированный, на весь экран) ================= -->
+<div class="water-bg" id="waterBg" aria-hidden="true">
+  <canvas id="bg"></canvas>
+  <canvas id="liquid"></canvas>
+  <canvas id="gl"></canvas>
+</div>
+<div class="veil" aria-hidden="true"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="site-top">
+  <div class="layout">
+    <div class="rail">
+      <a class="logo logo-mark" href="#hero" aria-label="Red Apple — на главную"><svg class="site-logo" viewBox="0 0 257.225 464" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g id="&#208;&#151;&#208;&#189;&#208;&#176;&#208;&#186; &#194;&#171;&#208;&#154;&#209;&#128;&#208;&#176;&#209;&#129;&#208;&#189;&#208;&#190;&#208;&#181; &#209;&#143;&#208;&#177;&#208;&#187;&#208;&#190;&#208;&#186;&#208;&#190;&#194;&#187; &#208;&#184;&#208;&#183; &#208;&#177;&#209;&#128;&#208;&#181;&#208;&#189;&#208;&#180;&#208;&#177;&#209;&#131;&#208;&#186;&#208;&#176;"><path d="M229.851 91.5416C235.33 97.0203 240.617 96.254 243.835 93.0358C247.053 89.8176 247.82 84.5305 242.341 79.0519C236.862 73.5733 231.537 74.3012 228.319 77.5194C225.101 80.7376 224.373 86.063 229.851 91.5416ZM250.655 70.7382C259.811 79.8948 259.045 91.2351 250.54 99.7404C242.035 108.246 230.694 109.012 221.538 99.8553C212.381 90.6988 213.109 79.3201 221.614 70.8148C230.12 62.3095 241.498 61.5816 250.655 70.7382Z" fill="currentColor"/><path d="M219.933 129.351L211.925 137.359L184.149 109.582L192.156 101.575L205.527 114.946L205.566 114.908L201.045 92.6868L210.163 83.5685L214.224 105.713L238.093 111.192L228.783 120.501L206.102 115.444L206.064 115.482L219.933 129.351Z" fill="currentColor"/><path d="M175.933 145.46C181.412 150.938 186.699 150.172 189.917 146.954C193.135 143.736 193.901 138.449 188.423 132.97C182.944 127.492 177.619 128.219 174.401 131.438C171.182 134.656 170.454 139.981 175.933 145.46ZM196.737 124.656C205.893 133.813 205.127 145.153 196.622 153.659C188.116 162.164 176.776 162.93 167.619 153.774C158.463 144.617 159.191 133.238 167.696 124.733C176.201 116.228 187.58 115.5 196.737 124.656Z" fill="currentColor"/><path d="M156.176 193.108L154.375 194.909L147.479 188.013L148.092 187.4C150.276 185.216 149.241 181.193 140.698 172.037L131.541 162.191L152.574 141.157L180.351 168.933L172.343 176.941L151.463 156.061L145.87 161.654L153.647 170.274C160.313 177.554 163.072 186.212 156.176 193.108Z" fill="currentColor"/><path d="M143.004 206.28L130.936 218.348L103.16 190.572L125.534 168.198L132.392 175.056L118.025 189.423L121.396 192.794L125.879 188.312C132.392 181.799 138.981 178.734 145.763 185.515C152.506 192.258 149.939 199.345 143.004 206.28ZM127.028 198.426L132.43 203.828L136.376 199.882C138.675 197.583 139.058 195.361 137.181 193.484C135.38 191.683 133.273 192.181 131.089 194.365L127.028 198.426Z" fill="currentColor"/><path d="M112.125 237.159L103.16 246.124L99.7116 229.497C95.4589 231.068 90.5167 230.187 86.5322 226.202C79.3679 219.038 82.4712 211.261 89.7505 203.981L100.478 193.254L128.254 221.03L120.247 229.037L111.627 220.417L109.06 222.984L112.125 237.159ZM102.317 217.62L105.573 214.364L98.9453 207.736L95.6888 210.992C93.1219 213.559 93.2368 216.203 95.1908 218.157C97.1447 220.111 99.7499 220.187 102.317 217.62Z" fill="currentColor"/><path d="M227.531 49.7674L199.755 21.9911L221.746 0L228.604 6.85786L214.62 20.8418L218.145 24.3665L231.401 11.1105L238.297 18.0067L225.041 31.2626L228.642 34.864L242.78 20.7268L249.676 27.623L227.531 49.7674Z" fill="currentColor"/><path d="M191.539 57.8686C197.018 63.3472 202.305 62.5809 205.523 59.3627C208.741 56.1445 209.507 50.8575 204.029 45.3788C198.55 39.9002 193.225 40.6281 190.006 43.8463C186.788 47.0646 186.06 52.3899 191.539 57.8686ZM212.342 37.0651C221.499 46.2217 220.733 57.5621 212.227 66.0673C203.722 74.5726 192.382 75.3389 183.225 66.1823C174.069 57.0257 174.797 45.647 183.302 37.1417C191.807 28.6365 203.186 27.9085 212.342 37.0651Z" fill="currentColor"/><path d="M160.166 61.5801L168.173 53.5728L195.95 81.3491L187.942 89.3563L177.445 78.8588L167.905 88.3985L178.403 98.896L170.395 106.903L142.619 79.127L150.626 71.1198L161.009 81.5023L170.549 71.9626L160.166 61.5801Z" fill="currentColor"/><path d="M127.697 121.634C118.694 112.63 118.617 101.826 127.276 93.1677C134.402 86.0417 143.903 84.7391 152.025 90.6392L144.133 98.5314C140.838 96.386 137.16 96.6925 134.249 99.6042C130.762 103.091 130.877 108.109 136.049 113.282C141.26 118.492 146.279 118.607 149.765 115.121C152.677 112.209 152.983 108.301 150.914 105.083L158.768 97.2288C164.707 105.389 163.366 114.929 156.201 122.093C147.543 130.752 136.739 130.675 127.697 121.634Z" fill="currentColor"/><path d="M114.815 162.484L97.1144 124.632L105.888 115.858L143.74 133.559L135.043 142.255L128.99 139.037L120.14 147.887L123.358 153.941L114.815 162.484ZM110.294 129.076L116.041 140.033L121.174 134.899L110.294 129.076Z" fill="currentColor"/><path d="M67.2792 154.467L78.5812 143.165C85.8222 135.924 93.1015 132.323 100.649 139.87C108.196 147.418 104.557 154.659 97.3158 161.9L94.021 165.194L103.063 174.236L95.0554 182.243L67.2792 154.467ZM85.7839 148.912L81.7611 152.935L87.5462 158.72L91.569 154.697C93.8677 152.398 94.3275 150.176 92.3353 148.184C90.3047 146.153 88.0826 146.613 85.7839 148.912Z" fill="currentColor"/><path d="M76.5151 200.784L68.5079 208.791L40.7316 181.015L48.7388 173.007L62.1097 186.378L62.148 186.34L57.6272 164.119L66.7455 155.001L70.8066 177.145L94.675 182.624L85.3652 191.934L62.6844 186.876L62.6461 186.915L76.5151 200.784Z" fill="currentColor"/><path class="site-logo-circle" d="M31.1615 289.578C16.2757 303.874 6.15229 322.075 2.04305 341.905C-2.06619 361.734 0.0564529 382.268 8.11165 400.931C16.1669 419.594 29.8008 435.572 47.2991 446.775C64.7974 458.005 85.3436 464 106.38 464C127.416 464 147.989 458.005 165.487 446.775C182.986 435.545 196.62 419.594 204.675 400.931C212.73 382.268 214.826 361.707 210.716 341.905C206.607 322.075 196.484 303.874 181.598 289.578C161.65 270.427 134.6 259.658 106.38 259.658C78.1592 259.658 51.109 270.427 31.1615 289.578Z" fill="currentColor"/></g></svg></a>
+    </div>
+    <div class="main-col">
+      <nav class="nav" aria-label="Основная навигация">
+        <a href="#directions">Конкурс</a>
+        <a href="#winners">Кейсы</a>
+        <a href="#jury">Жюри</a>
+        <a href="#price">Участие</a>
+        <a href="#why">О фестивале</a>
+      </nav>
+      <div class="top-actions">
+        <a class="lang" href="#" aria-label="English version">EN</a>
+        <a class="enter" href="#">Войти</a>
+        <a class="btn btn-sm" href="#price">Подать работу</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+<!-- ================= HERO ================= -->
+<section class="chapter hero hero-reel-section" id="hero" data-theme="light" aria-label="Первый экран — 37-й Московский международный фестиваль рекламы «Красное яблоко»">
+  <div class="hero-reel-pin" id="heroReelPin">
+    <div class="hero-reel-intro" id="heroReelIntro">
+      <h1 class="hero-title"><span class="hero-line hero-line-1">37-Й МОСКОВСКИЙ</span><span class="hero-line hero-line-2">МЕЖДУНАРОДНЫЙ</span><span class="hero-line hero-line-3">ФЕСТИВАЛЬ РЕКЛАМЫ</span><span class="hero-line hero-line-4">«КРАСНОЕ ЯБЛОКО»</span></h1>
+      <div class="reel-status-block">
+        <p class="reel-window"><span class="reel-window-dates">15 апреля — 15 мая</span><span class="reel-window-sep" aria-hidden="true">|</span><span class="reel-window-left">до конца периода 12 дней</span></p>
+        <p class="reel-now"><span class="reel-now-dot" aria-hidden="true"></span>Сейчас идёт: Период «Внимание»</p>
+        <p class="reel-status-title">Приём работ открыт</p>
+        <div class="reel-actions">
+          <a class="btn btn-arrow" href="#price">Подать работу</a>
+          <a class="btn btn-ghost" href="#directions">Выбрать номинацию</a>
+          <a class="link-all" href="#price">Регламент конкурса</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-reel-lower">
+      <div class="hero-reel-slot" id="heroReelSlot" aria-hidden="true"></div>
+      <div class="hero-reel-stats" id="heroReelStats" aria-label="Цифры сезона">
+        <div class="reel-stat"><b>40+</b><span>стран-участниц</span></div>
+        <div class="reel-stat"><b>90+</b><span>членов жюри</span></div>
+        <div class="reel-stat"><b>2 000+</b><span>участников</span></div>
+        <div class="reel-stat"><b>7</b><span>залов</span></div>
+        <div class="reel-stat"><b>375+</b><span>каннских львов в арсенале жюри</span></div>
+      </div>
+      <button class="hero-reel" id="heroReel" type="button" aria-label="Смотреть видео «Как это было»" aria-haspopup="dialog" data-video="reelDialog">
+        <span class="hero-reel-media" aria-hidden="true"><video id="heroReelVideo" class="hero-reel-video" data-src="festival-red-apple.mp4" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video></span>
+        <span class="hero-reel-shade" aria-hidden="true"></span>
+        <span class="hero-reel-copy">
+          <span>Главный рекламный фестиваль страны, ежегодно объединяющий на одной площадке крупнейшие рекламные агентства, бренды и звёзд индустрии со всего мира. Это платформа для коммуникации разных культур, креативных идей и мнений.</span>
+          <span>Фестиваль представляет собой две части — конкурс, на котором определяются лучшие кейсы сезона, и насыщенную образовательную программу с выступлениями экспертов рынка.</span>
+        </span>
+        <span class="hero-reel-play"><span class="hero-reel-play-inner">Как это было</span></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<dialog class="reel-dialog" id="reelDialog" aria-labelledby="reelDialogTitle">
+  <div class="reel-dialog-inner">
+    <video id="reelVideo" controls playsinline preload="metadata" data-src="festival-red-apple.mp4"></video>
+    <button class="reel-dialog-close" type="button" data-reel-close aria-label="Закрыть">×</button>
+  </div>
+  <div class="reel-dialog-caption">
+    <b id="reelDialogTitle">Как это было</b>
+    <span>Фоновый ролик с сайта festival.ru</span>
+  </div>
+</dialog>
+
+<!-- ================= TICKER ================= -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>RED APPLE ✦ 36 СЕЗОН</span><span>ПОДАТЬ РАБОТУ ✦</span><span>ВЫБРАТЬ НОМИНАЦИЮ ✦</span><span>12.11.26 ✦ ВОЙДИ В ИСТОРИЮ</span>
+    <span>RED APPLE ✦ 36 СЕЗОН</span><span>ПОДАТЬ РАБОТУ ✦</span><span>ВЫБРАТЬ НОМИНАЦИЮ ✦</span><span>12.11.26 ✦ ВОЙДИ В ИСТОРИЮ</span>
+  </div>
+</div>
+
+
+<!-- ================= WHY ================= -->
+<section class="chapter" id="why" data-theme="dark" aria-labelledby="why-title">
+  <div class="layout">
+    <aside class="rail">
+      <h2 class="rail-title" id="why-title">ЗАЧЕМ УЧАСТВОВАТЬ</h2>
+    </aside>
+
+    <div class="main-col">
+      <div class="cols2">
+        <p class="intro-p">Это не только награда: международная оценка, связи, рост и повод показать работу рынку.</p>
+        <p class="body-p">Red Apple собирает агентства, бренды и жюри в одной точке и даёт работе взгляд со стороны — независимо от того, где и для какого рынка она сделана.</p>
+        <p class="body-p">Участие помогает сверить уровень, получить обратную связь от практиков индустрии и попасть в архив фестиваля, к которому возвращаются клиенты и редакции.</p>
+      </div>
+
+      <hr class="rule">
+      <p class="label">[ ЧТО ЭТО ДАЁТ ]</p>
+
+      <div class="adv-list">
+        <div class="adv-row">
+          <div class="adv"><span class="num">01</span><h3>Международное жюри</h3><p>90+ экспертов из 40+ стран. Работа получает взгляд со стороны, а не только оценку локального рынка.</p></div>
+          <div class="adv"><span class="num">02</span><h3>Признание рынка</h3><p>Победа и шорт-лист становятся ориентиром для индустрии, а кейсы — частью архива фестиваля.</p></div>
+        </div>
+        <div class="adv-row">
+          <div class="adv"><span class="num">03</span><h3>Связи и сообщество</h3><p>2 000+ участников, 7 залов и церемония в рамках НРФ: агентства, бренды и жюри в одном пространстве.</p></div>
+          <div class="adv"><span class="num">04</span><h3>Рост и обратная связь</h3><p>Разбор сильных работ, цикл лекций и лучшие кейсы сезона — от креатива до медиа и маркетинга.</p></div>
+        </div>
+        <div class="adv-row">
+          <div class="adv"><span class="num">05</span><h3>Молодым креаторам</h3><p>Отдельное направление и доступное участие: быстрый вход в профессию и первый серьёзный кейс.</p></div>
+          <div class="adv"><span class="num">06</span><h3>Медиа и PR</h3><p>Победители и шорт-листы появляются в профильных медиа и соцсетях фестиваля.</p></div>
+        </div>
+      </div>
+
+      <hr class="rule">
+      <p class="label">[ ЦИФРЫ СЕЗОНА ]</p>
+
+      <div class="stats">
+        <div class="stat"><b>40+</b><span>СТРАН-УЧАСТНИЦ</span></div>
+        <div class="stat"><b>90+</b><span>ЧЛЕНОВ ЖЮРИ</span></div>
+        <div class="stat"><b>2 000+</b><span>УЧАСТНИКОВ</span></div>
+        <div class="stat"><b>7</b><span>ЗАЛОВ</span></div>
+        <div class="stat"><b>375+</b><span>КАННСКИХ ЛЬВОВ У ЖЮРИ</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= DIRECTIONS ================= -->
+<section class="chapter" id="directions" data-theme="light" aria-labelledby="dir-title">
+  <div class="layout">
+    <aside class="rail">
+      <h2 class="rail-title" id="dir-title">ВЫБОР НАПРАВЛЕНИЙ</h2>
+    </aside>
+
+    <div class="main-col">
+      <p class="intro-p">От классического креатива до работ молодых авторов — четыре конкурсных блока.</p>
+
+      <hr class="rule">
+      <p class="label">[ 4 НАПРАВЛЕНИЯ ]</p>
+
+      <div class="dir-list">
+        <a class="dir" href="#price">
+          <span class="dir-num">01</span>
+          <span class="dir-title">Креатив</span>
+          <span class="dir-desc">Ключевое конкурсное направление: креативное воплощение идеи</span>
+          <span class="dir-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="dir" href="#price">
+          <span class="dir-num">02</span>
+          <span class="dir-title">Медиа</span>
+          <span class="dir-desc">Эффективность и креативность использования каналов коммуникации</span>
+          <span class="dir-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="dir" href="#price">
+          <span class="dir-num">03</span>
+          <span class="dir-title">Маркетинг</span>
+          <span class="dir-desc">Наиболее яркие и эффективные маркетинговые практики</span>
+          <span class="dir-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="dir" href="#price">
+          <span class="dir-num">04</span>
+          <span class="dir-title">Молодые креаторы</span>
+          <span class="dir-desc">Направление для реализации идей и потенциала молодых авторов</span>
+          <span class="dir-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= WINNERS ================= -->
+<section class="chapter" id="winners" data-theme="light" aria-labelledby="win-title">
+  <div class="layout">
+    <aside class="rail">
+      <h2 class="rail-title" id="win-title">КЕЙСЫ</h2>
+      <p><a class="link-underline" href="#winners">Все кейсы →</a></p>
+    </aside>
+
+    <div class="main-col">
+      <p class="intro-p">Работы, которые жюри отметило в сезоне 2026: гран-при, золото и серебро.</p>
+
+      <hr class="rule">
+      <p class="label">[ ГРАН-ПРИ И ЛАУРЕАТЫ ]</p>
+
+      <div class="win-grid">
+        <a class="win" href="#winners">
+          <div class="poster p-black" aria-hidden="true">
+            <span class="disc red" style="width:280px;height:280px;right:-20px;top:-70px"></span>
+            <span class="label">ГРАН-ПРИ</span>
+          </div>
+          <p class="win-meta">ГРАН-ПРИ · МУЗЫКАЛЬНОЕ ВИДЕО</p>
+          <h3 class="win-title">The Labyrinth</h3>
+          <p class="win-agency">Voskhod</p>
+        </a>
+        <a class="win" href="#winners">
+          <div class="poster p-red" aria-hidden="true">
+            <span class="disc white" style="width:230px;height:230px;right:0;top:-40px"></span>
+            <span class="label">ЗОЛОТО</span>
+          </div>
+          <p class="win-meta">ЗОЛОТО · РЕКЛАМНЫЕ РОЛИКИ ДЛЯ НКО</p>
+          <h3 class="win-title">The Wings of Love</h3>
+          <p class="win-agency">Zebra Hero</p>
+        </a>
+        <a class="win" href="#winners">
+          <div class="poster p-black" aria-hidden="true">
+            <span class="disc red" style="width:190px;height:190px;right:0;bottom:-60px"></span>
+            <span class="disc ring" style="width:180px;height:180px;left:44px;top:26px"></span>
+            <span class="label">СЕРЕБРО</span>
+          </div>
+          <p class="win-meta">СЕРЕБРО · ТРАНСПОРТНЫЕ СРЕДСТВА</p>
+          <h3 class="win-title">For Parts — Go to Drom</h3>
+          <p class="win-agency">Zebra Hero</p>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= REVIEWS ================= -->
+<section class="chapter" id="reviews" data-theme="dark" aria-labelledby="rev-title">
+  <div class="layout">
+    <aside class="rail">
+      <h2 class="rail-title" id="rev-title">ОТЗЫВЫ</h2>
+    </aside>
+
+    <div class="main-col">
+      <div class="rev-top">
+        <div class="rev-controls">
+          <button class="round-btn" id="revPrev" type="button" aria-label="Предыдущий отзыв">←</button>
+          <button class="round-btn next" id="revNext" type="button" aria-label="Следующий отзыв">→</button>
+          <span class="rev-counter" id="revCounter" aria-live="polite">01 / 04</span>
+        </div>
+        <a class="link-underline" href="#reviews">Все отзывы →</a>
+      </div>
+
+      <div class="rev-grid">
+        <div class="rev-featured" id="revFeatured" aria-live="polite">
+          <span class="rev-quote-mark" aria-hidden="true">«</span>
+          <p class="rev-quote" id="revQuote">Red Apple даёт возможность взглянуть на работы глазами международного жюри и понять, насколько идеи конкурентоспособны — не только для российского потребителя.</p>
+          <div class="rev-author">
+            <span class="avatar" id="revIni">ДВ</span>
+            <div>
+              <div class="rev-name" id="revName">Димитрий Ваяс</div>
+              <div class="rev-role" id="revRole">Руководитель медийных активов группы АДВ</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rev-side">
+          <div class="rev-card">
+            <p class="quote" id="side1Quote">«Red Apple продолжает быть, пожалуй, самым важным креативным фестивалем страны. Жюри — международное, а церемония — всё масштабнее».</p>
+            <div class="rev-author">
+              <span class="avatar red" id="side1Ini">ИК</span>
+              <div>
+                <div class="rev-name" id="side1Name">Игорь Кирикчи</div>
+                <div class="rev-role" id="side1Role">Генеральный директор BBDO</div>
+              </div>
+            </div>
+          </div>
+          <div class="rev-card">
+            <p class="quote" id="side2Quote">«Международное жюри даёт новый срез для креативного рынка и подсвечивает новые тренды. Организация — ярко, масштабно и стильно!»</p>
+            <div class="rev-author">
+              <span class="avatar red" id="side2Ini">ОК</span>
+              <div>
+                <div class="rev-name" id="side2Name">Ольга Кутовая</div>
+                <div class="rev-role" id="side2Role">Креативный директор Dotorg</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= PRICING ================= -->
+<section class="chapter" id="price" data-theme="light" aria-labelledby="price-title">
+  <div class="layout">
+    <aside class="rail">
+      <h2 class="rail-title" id="price-title">СТОИМОСТЬ</h2>
+    </aside>
+
+    <div class="main-col">
+      <p class="intro-p">Четыре периода — четыре цены. Чем раньше заявка, тем дешевле участие.</p>
+
+      <div class="rule"></div>
+      <p class="label">[ ПЕРИОДЫ И СТОИМОСТЬ ]</p>
+
+      <div class="ptable" role="table" aria-label="Стоимость участия по периодам">
+        <div class="phead" role="row">
+          <div role="columnheader">ПЕРИОД</div>
+          <div role="columnheader">ДАТЫ</div>
+          <div role="columnheader">СТОИМОСТЬ ₽</div>
+          <div role="columnheader">€</div>
+          <div role="columnheader">СТАТУС</div>
+        </div>
+
+        <div class="prow" role="row">
+          <div class="pc-period" role="cell"><span class="pnum">01</span><span class="pname">Внимание</span></div>
+          <div class="pd-dates" role="cell">12 — 29 МАЯ</div>
+          <div class="pd-price" role="cell">55 000 ₽</div>
+          <div class="pd-eur" role="cell">610 €</div>
+          <div class="pd-status" role="cell">ЗАВЕРШЁН</div>
+        </div>
+
+        <div class="prow active" role="row" aria-current="true">
+          <div class="pc-period" role="cell"><span class="pnum">02</span><span class="pname">Интерес</span></div>
+          <div class="pd-dates" role="cell">30 МАЯ — 26 ИЮНЯ</div>
+          <div class="pd-price" role="cell">65 000 ₽</div>
+          <div class="pd-eur" role="cell">720 €</div>
+          <div class="pd-status" role="cell">● СЕЙЧАС ИДЁТ</div>
+        </div>
+
+        <div class="prow" role="row">
+          <div class="pc-period" role="cell"><span class="pnum">03</span><span class="pname">Желание</span></div>
+          <div class="pd-dates" role="cell">27 ИЮНЯ — 24 ИЮЛЯ</div>
+          <div class="pd-price" role="cell">70 000 ₽</div>
+          <div class="pd-eur" role="cell">780 €</div>
+          <div class="pd-status" role="cell">ДАЛЕЕ</div>
+        </div>
+
+        <div class="prow" role="row">
+          <div class="pc-period" role="cell"><span class="pnum">04</span><span class="pname">Действие</span></div>
+          <div class="pd-dates" role="cell">25 ИЮЛЯ — 18 СЕНТЯБРЯ</div>
+          <div class="pd-price" role="cell">75 000 ₽</div>
+          <div class="pd-eur" role="cell">830 €</div>
+          <div class="pd-status" role="cell">ДАЛЕЕ</div>
+        </div>
+      </div>
+
+      <hr class="rule">
+      <p class="label">[ ПРИМЕЧАНИЯ ]</p>
+
+      <div class="price-notes">
+        <div><h3>МОЛОДЫЕ КРЕАТОРЫ</h3><p>Единая стоимость вне зависимости от периода — 5 000 ₽ / 55 €</p></div>
+        <div><h3>СКИДКИ ЗА ОБЪЁМ</h3><p>От 5 заявок — 5% · от 10 — 10% · от 15 — 15% · от 20 — 20%</p></div>
+        <div><h3>ВАЖНО</h3><p>В последний период скидки не действуют. Стоимость указана без учёта НДС 5%.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= STAGES ================= -->
+<section class="chapter" id="stages" data-theme="dark" aria-labelledby="stages-title">
+  <div class="layout">
+    <aside class="rail">
+      <h2 class="rail-title" id="stages-title">ЭТАПЫ</h2>
+    </aside>
+
+    <div class="main-col">
+      <p class="intro-p">Пять этапов: от приёма работ до церемонии и главной вечеринки индустрии.</p>
+
+      <hr class="rule">
+      <div class="stages-head-right" aria-hidden="true">
+        <div class="morph-strip"><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="stage-list">
+        <div class="stage active" aria-current="true">
+          <div class="stage-num">01</div>
+          <div><h3 class="stage-title">Приём работ</h3><p class="stage-desc">Четыре периода подачи: от 55 000 ₽ до 75 000 ₽</p></div>
+          <div class="stage-date">12.05 — 18.09</div>
+          <div class="stage-status">● ИДЁТ СЕЙЧАС</div>
+        </div>
+        <div class="stage">
+          <div class="stage-num">02</div>
+          <div><h3 class="stage-title">Лонг-лист</h3><p class="stage-desc">Жюри формирует длинный список работ сезона</p></div>
+          <div class="stage-date">16.09 — 01.10</div>
+          <div class="stage-status">ВПЕРЕДИ</div>
+        </div>
+        <div class="stage">
+          <div class="stage-num">03</div>
+          <div><h3 class="stage-title">Шорт-лист</h3><p class="stage-desc">Короткий список финалистов по всем направлениям</p></div>
+          <div class="stage-date">02.10 — 12.10</div>
+          <div class="stage-status">ВПЕРЕДИ</div>
+        </div>
+        <div class="stage">
+          <div class="stage-num">04</div>
+          <div><h3 class="stage-title">Металлы</h3><p class="stage-desc">Распределение золота, серебра и бронзы</p></div>
+          <div class="stage-date">19.10 — 23.10</div>
+          <div class="stage-status">ВПЕРЕДИ</div>
+        </div>
+        <div class="stage">
+          <div class="stage-num">05</div>
+          <div><h3 class="stage-title">Церемония и вечеринка</h3><p class="stage-desc">Награждение победителей и главный праздник индустрии</p></div>
+          <div class="stage-date">12.11</div>
+          <div class="stage-status">ВПЕРЕДИ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= JURY ================= -->
+<section class="chapter" id="jury" data-theme="light" aria-labelledby="jury-title">
+  <div class="layout">
+    <aside class="rail">
+      <h2 class="rail-title" id="jury-title">ЖЮРИ</h2>
+    </aside>
+    <div class="main-col">
+      <p class="intro-p">90+ экспертов из 40+ стран: международное жюри оценивает работы по единым критериям фестиваля.</p>
+      <hr class="rule">
+      <p class="label">[ СОСТАВ ЖЮРИ ]</p>
+      <div class="adv-list">
+        <div class="adv-row">
+          <div class="adv"><span class="num">01</span><h3>Креатив</h3><p>Арт-директора и креативные директора международных агентств.</p></div>
+          <div class="adv"><span class="num">02</span><h3>Медиа</h3><p>Руководители медиастратегий, планирования и закупок.</p></div>
+        </div>
+        <div class="adv-row">
+          <div class="adv"><span class="num">03</span><h3>Маркетинг</h3><p>Директора по маркетингу брендов и руководители инхаус-команд.</p></div>
+          <div class="adv"><span class="num">04</span><h3>Молодые креаторы</h3><p>Преподаватели и практики, оценивающие работы начинающих авторов.</p></div>
+        </div>
+      </div>
+      <hr class="rule">
+      <p class="label">[ ЖЮРИ В ЦИФРАХ ]</p>
+      <div class="stats stats-four">
+        <div class="stat"><b>90+</b><span>ЧЛЕНОВ ЖЮРИ</span></div>
+        <div class="stat"><b>40+</b><span>СТРАН</span></div>
+        <div class="stat"><b>375+</b><span>КАННСКИХ ЛЬВОВ</span></div>
+        <div class="stat"><b>7</b><span>ЗАЛОВ ЦЕРЕМОНИИ</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= PARTNERS ================= -->
+<section class="chapter" id="partners" data-theme="light" aria-labelledby="partners-title">
+  <div class="layout">
+    <aside class="rail">
+      <h2 class="rail-title" id="partners-title">ПАРТНЁРЫ</h2>
+    </aside>
+    <div class="main-col">
+      <p class="intro-p">Фестиваль проходит при поддержке индустриальных организаций и медиапартнёров.</p>
+      <hr class="rule">
+      <p class="label">[ ПАРТНЁРЫ СЕЗОНА 36 ]</p>
+      <div class="partners-grid">
+        <span>НРФ</span><span>АКАР</span><span>АРИР</span>
+        <span>AdIndex</span><span>Sostav</span><span>Cossa</span>
+      </div>
+      <p class="hero-facts">Хотите стать партнёром фестиваля — напишите на <span>info@festival.ru</span>.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= SUBSCRIBE ================= -->
+<section class="chapter cta subscribe" id="subscribe" data-theme="red" aria-labelledby="subscribe-title">
+  <div class="layout">
+    <aside class="rail">
+      <h2 class="rail-title" id="subscribe-title">ПОДПИШИСЬ НА НОВОСТИ КОНКУРСА</h2>
+    </aside>
+    <div class="main-col">
+      <div class="cta-kicker-row">
+        <span>РАЗ В МЕСЯЦ · БЕЗ СПАМА</span>
+        <span>ДЕДЛАЙНЫ · НОМИНАЦИИ · ЖЮРИ</span>
+      </div>
+      <p class="cta-note">Дедлайны, имена жюри, лучшие кейсы и анонсы церемонии — коротко на почту.</p>
+      <form class="subscribe-form" action="#" onsubmit="return false">
+        <label class="sr-only" for="subscribeEmail">Email для подписки</label>
+        <input id="subscribeEmail" type="email" placeholder="Ваш email" autocomplete="email" required>
+        <button class="btn btn-white" type="submit">Подписаться</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" data-theme="dark">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="logo"><span class="r">RED</span> APPLE</span>
+        <p>127018, Москва, ул. Полковая, д. 3, стр. 3, 4-й этаж</p>
+        <a class="mail" href="mailto:info@festival.ru">info@festival.ru</a>
+      </div>
+      <div class="footer-col">
+        <h4>КОНКУРС</h4>
+        <a href="#directions">Креатив</a>
+        <a href="#directions">Медиа</a>
+        <a href="#directions">Маркетинг</a>
+        <a href="#directions">Молодые креаторы</a>
+      </div>
+      <div class="footer-col">
+        <h4>ФЕСТИВАЛЬ</h4>
+        <a href="#why">О фестивале</a>
+        <a href="#why">История</a>
+        <a href="#jury">Жюри</a>
+        <a href="#winners">Кейсы</a>
+        <a href="#partners">Партнёры</a>
+      </div>
+      <div class="footer-col">
+        <h4>УЧАСТНИКАМ</h4>
+        <a href="#price">Условия участия</a>
+        <a href="#price">Сроки и стоимость</a>
+        <a href="#stages">Этапы сезона</a>
+        <a href="#why">Частые вопросы</a>
+        <a href="#why">Контакты</a>
+      </div>
+      <div class="footer-col">
+        <h4>СВЯЗЬ</h4>
+        <a href="#why">Telegram</a>
+        <a href="#why">ВКонтакте</a>
+        <a href="#why">Блог</a>
+        <a href="#why">Цикл лекций</a>
+      </div>
+    </div>
+    <hr class="footer-line">
+    <div class="footer-legal">
+      <span>© 2026 Московский международный фестиваль рекламы Red Apple</span>
+      <span>Политика конфиденциальности · Пользовательское соглашение</span>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     Интерактивный фон: вода как в Underwater Fantasy (jquery.ripples).
+     Настоящая волновая симуляция (карта высот) в WebGL:
+     курсор «роняет» капли — по воде расходятся круги, они
+     интерферируют, преломляют каустическую сетку и дают светотень.
+     Круги от курсора — красные. Фон — почти белая вода.
+     Если WebGL недоступен — мягкий 2D-фолбэк.
+     ============================================================ */
+  var hero = document.getElementById("hero");
+  var stage = document.getElementById("waterBg") || hero;
+  var waterCanvas = document.getElementById("bg");
+  var liquidCanvas = document.getElementById("liquid");
+  var glCanvas = document.getElementById("gl");
+  var hint = document.getElementById("bgHint");
+  var toggleBtn = document.getElementById("bgToggle");
+  var TAU = Math.PI * 2;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  (function () {
+    if (!hero) return;
+
+    var paused = false;
+    var rafId = 0;
+
+    function setHint(txt) { if (hint) hint.textContent = txt; }
+
+    function bindPause(onStart) {
+      if (!toggleBtn) return;
+      toggleBtn.addEventListener("click", function () {
+        paused = !paused;
+        toggleBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+        toggleBtn.textContent = paused ? "Включить фон" : "Пауза фона";
+        hero.dataset.bgPaused = paused ? "true" : "false";
+        if (!paused) onStart();
+      });
+    }
+
+    /* ========================================================
+       WEBGL-вода: симуляция волн + шейдерная вода
+       ======================================================== */
+    function startWebGL(gl) {
+      glCanvas.style.display = "block";
+      waterCanvas.style.display = "none";
+      liquidCanvas.style.display = "none";
+      document.documentElement.classList.add("has-webgl");
+
+      var VERT = [
+        "attribute vec2 aPos;",
+        "varying vec2 vUv;",
+        "void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }"
+      ].join("\n");
+
+      var FRAG = [
+        "precision highp float;",
+        "uniform sampler2D uH;",
+        "uniform vec2 uRes;",
+        "uniform float uTime;",
+        "uniform float uTheme;",
+        "uniform float uWind;",
+        "uniform vec2 uTexel;",
+        "uniform vec2 uPointer;",
+        "varying vec2 vUv;",
+        "const float HS = 4.17;",
+        "uniform float uFloat;",
+        "float hUser(vec2 uv){",
+        "  if (uFloat > 0.5) return texture2D(uH, uv).r;",
+        "  vec2 d = uTexel * 0.8;",
+        "  float s = (texture2D(uH, uv + vec2(d.x, 0.0)).r + texture2D(uH, uv - vec2(d.x, 0.0)).r + texture2D(uH, uv + vec2(0.0, d.y)).r + texture2D(uH, uv - vec2(0.0, d.y)).r) * 0.25;",
+        "  return (s - 0.5) * 2.0 * HS;",
+        "}",
+        "float hAmb(vec2 uv){",
+        "  if (uFloat > 0.5) return texture2D(uH, uv).g;",
+        "  vec2 d = uTexel * 0.8;",
+        "  float s = (texture2D(uH, uv + vec2(d.x, 0.0)).g + texture2D(uH, uv - vec2(d.x, 0.0)).g + texture2D(uH, uv + vec2(0.0, d.y)).g + texture2D(uH, uv - vec2(0.0, d.y)).g) * 0.25;",
+        "  return (s - 0.5) * 2.0 * HS;",
+        "}",
+        // гладкая мембрана «налитой поверх воды»: сумма синусов, бегущая по диагоналям
+        "float filmH(vec2 p, float T){",
+        "  float a = sin(p.x * 1.7 + p.y * 0.9 + T * 0.55);",
+        "  float b = sin(p.y * 2.1 - p.x * 0.8 - T * 0.42 + 1.3);",
+        "  float c = sin((p.x + p.y) * 3.3 + T * 0.31 + a * 0.9);",
+        "  float d = sin((p.x - p.y) * 2.6 - T * 0.48 + b * 0.7);",
+        "  float e = sin(p.x * 5.8 + p.y * 1.6 - T * 0.9 + a * 1.2);",
+        "  float f = sin(p.y * 5.1 - p.x * 2.3 + T * 0.7 + b * 1.1);",
+        "  return a * 0.35 + b * 0.28 + c * 0.22 + d * 0.15 + e * 0.12 + f * 0.10;",
+        "}",
+        // лёгкая рябь от «дуновения ветра»: мягкие сдвигающиеся волны, не капли
+        "float windH(vec2 p, float T){",
+        "  float w1 = sin(p.x * 2.2 + p.y * 0.8 + T * 0.9 + sin(p.y * 1.7 - T * 0.5) * 0.8);",
+        "  float w2 = sin(p.y * 2.8 - p.x * 1.1 - T * 0.7 + sin(p.x * 1.4 + T * 0.4) * 0.6);",
+        "  float w3 = sin((p.x + p.y) * 4.2 + T * 1.15 + w1 * 0.5);",
+        "  return (w1 * 0.5 + w2 * 0.32 + w3 * 0.18);",
+        "}",
+        "void main(){",
+        "  vec2 uv = vec2(vUv.x, 1.0 - vUv.y);",
+        "  vec2 asp = vec2(uRes.x / uRes.y, 1.0);",
+        "  vec2 e = uTexel * 2.1;",
+        "  float ur  = hUser(uv);",
+        "  float urL = hUser(uv - vec2(e.x, 0.0));",
+        "  float urR = hUser(uv + vec2(e.x, 0.0));",
+        "  float urU = hUser(uv - vec2(0.0, e.y));",
+        "  float urD = hUser(uv + vec2(0.0, e.y));",
+        "  vec2 gR = vec2(urR - urL, urD - urU);",
+        "  float ag  = hAmb(uv);",
+        "  float agL = hAmb(uv - vec2(e.x, 0.0));",
+        "  float agR = hAmb(uv + vec2(e.x, 0.0));",
+        "  float agU = hAmb(uv - vec2(0.0, e.y));",
+        "  float agD = hAmb(uv + vec2(0.0, e.y));",
+        "  vec2 gG = vec2(agR - agL, agD - agU);",
+        "  vec2 grad = (gR * 0.55 + gG * 0.5) * 5.5;",
+        "  float glen = length(grad);",
+        "  if (glen > 0.55) grad = grad * (0.55 / glen);",
+        "  vec2 refr = grad * 0.016;",
+        "  float T = uTime * 0.075;",
+        // прозрачная вода, «налитая сверху»: гладкая мембрана, нормаль и зеркальный блик
+        "  vec2 fp = uv * asp * 1.05;",
+        "  float df = 0.0035;",
+        "  float fh  = filmH(fp, uTime);",
+        "  float fhx = filmH(fp + vec2(df, 0.0), uTime) - filmH(fp - vec2(df, 0.0), uTime);",
+        "  float fhy = filmH(fp + vec2(0.0, df), uTime) - filmH(fp - vec2(0.0, df), uTime);",
+        "  vec2 fg = vec2(fhx, fhy) / (2.0 * df) * 0.52;",
+        "  fg += vec2(gR.x * asp.x + gG.x * 2.75, gR.y + gG.y * 2.75) * 0.75;",
+        // лёгкая рябь от ветра: всегда чуть колышет поверхность, затихает на движении курсора
+        "  float wv = windH(fp * 0.85, uTime) * uWind;",
+        "  float wvx = windH(fp * 0.85 + vec2(0.012, 0.0), uTime) - windH(fp * 0.85 - vec2(0.012, 0.0), uTime);",
+        "  float wvy = windH(fp * 0.85 + vec2(0.0, 0.012), uTime) - windH(fp * 0.85 - vec2(0.0, 0.012), uTime);",
+        "  float wDark = (uTheme > 0.5 && uTheme < 1.5) ? 0.55 : 1.0;",
+        "  fg += vec2(wvx, wvy) * (3.6 * uWind * wDark);",
+        "  float fl = length(fg);",
+        "  if (fl > 1.0) fg = fg * (1.0 / fl);",
+        "  vec3 fn = normalize(vec3(-fg.x * 0.55, -fg.y * 0.55, 1.0));",
+        "  vec3 fL = normalize(vec3(-0.5, -0.62, 0.8));",
+        "  float fdiff = clamp(dot(fn, fL), 0.0, 1.0);",
+        "  vec3 fH = normalize(fL + vec3(0.0, 0.0, 1.0));",
+        "  float fspec = pow(clamp(dot(fn, fH), 0.0, 1.0), 30.0);",
+        "  float fspec2 = pow(clamp(dot(normalize(vec3(-fg.x * 0.4, -fg.y * 0.4, 1.0)), fH), 0.0, 1.0), 7.0);",
+        "  float fshade = clamp((0.713 - fdiff) * 2.3, 0.0, 1.0);",
+        // преломление сквозь плёнку: свет и каустика под водой «плывут»
+        "  vec2 refl = (uv + fg * 0.028 + refr) * asp * 3.1;",
+        "  float sA = sin(refl.x * 1.15 + T * 1.3 + sin(refl.y * 1.35 - T * 0.9) * 1.3);",
+        "  float sB = sin(refl.y * 1.25 - T * 1.1 + sin(refl.x * 1.05 + T * 0.8) * 1.4);",
+        "  float s1 = sin(sA + sB + sin((refl.x - refl.y) * 0.8 + T * 0.6) * 1.1);",
+        "  float s2 = sin(sA * 1.6 - sB * 1.25 + T * 0.7);",
+        "  float ridge = 0.7 * pow(abs(s1), 9.0) + 0.5 * pow(abs(s2), 11.0);",
+        "  ridge = min(ridge, 1.25);",
+        "  float light = clamp(dot(grad, vec2(-0.55, 0.55)) * 1.15 + 0.5, 0.0, 1.0);",
+        "  float slopeSh = 1.0 - light;",
+        "  float fhw = fh + wv * 1.6 * wDark;",
+        "  float caus = pow(clamp(1.0 - abs(fhw) * 1.25, 0.0, 1.0), 5.0);",
+        "  float shade = 0.012 + 0.05 * ridge + 0.028 * slopeSh;",
+        "  shade += 0.04 * clamp(abs(ag) * 0.5, 0.0, 1.0);",
+        "  shade = max(shade, 0.0);",
+        "  float v = 1.0 - shade;",
+        // плёнка: прозрачная тень на склоне, тонкий слой и зеркальные блики
+        "  float mult = (1.0 - 0.16 * fshade) * (1.0 - 0.045 * clamp(0.5 + fhw, 0.0, 1.0));",
+        "  float Wbase = v * mult;",
+        "  float glint = clamp(fspec * 0.85 + fspec2 * 0.17 + caus * 0.22, 0.0, 0.92);",
+        // тема меняет только цвет воды: светлая — белая, тёмная — тёмная, красная — красная
+        "  vec3 col;",
+        "  if (uTheme > 1.5) {",
+        "    col = vec3(Wbase, 0.0, 0.0);",
+        "  } else if (uTheme > 0.5) {",
+        "    col = vec3(clamp((1.0 - Wbase) * 0.26, 0.0, 1.0));",
+        "  } else {",
+        "    col = vec3(Wbase);",
+        "  }",
+        // красная волна от курсора (на светлой теме тонируется плёнкой, на тёмной — чистая)
+        "  float redAmt = smoothstep(0.05, 0.75, abs(ur));",
+        "  float crest = smoothstep(-0.3, 0.5, ur);",
+        "  vec3 red = mix(vec3(1.0, 0.55, 0.55), vec3(1.0, 0.0, 0.0), 0.3 + 0.7 * crest);",
+        "  vec3 redT = (uTheme > 0.5) ? red : red * mult;",
+        "  col = mix(col, redT, clamp(redAmt * 0.88, 0.0, 0.88));",
+        // блики плёнки поверх всего — на тёмной воде они остаются белыми
+        "  float gAmt = (uTheme > 1.5) ? 0.55 : (uTheme > 0.5 ? 0.14 : 1.0);",
+        "  col = mix(col, vec3(1.0), glint * gAmt);",
+        "  vec2 pd = (uv - uPointer) * asp;",
+        "  float core = smoothstep(0.008, 0.0025, length(pd));",
+        "  col = mix(col, vec3(1.0, 0.0, 0.0), core);",
+        "  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);",
+        "}"
+      ].join("\n");
+
+      function compile(type, src) {
+        var sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          throw new Error(gl.getShaderInfoLog(sh) || "shader compile failed");
+        }
+        return sh;
+      }
+
+      var prog, uH, uRes, uTime, uTheme, uWind, uTexel, uPointer, uFloat, tex, quadBuf;
+      try {
+        prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link failed");
+      } catch (err) {
+        // WebGL не смог — отдаём управление 2D-фолбэку
+        glCanvas.style.display = "none";
+        waterCanvas.style.display = "";
+        liquidCanvas.style.display = "";
+        start2D();
+        return;
+      }
+
+      gl.useProgram(prog);
+      uH = gl.getUniformLocation(prog, "uH");
+      uRes = gl.getUniformLocation(prog, "uRes");
+      uTime = gl.getUniformLocation(prog, "uTime");
+      uTheme = gl.getUniformLocation(prog, "uTheme");
+      uWind = gl.getUniformLocation(prog, "uWind");
+      uTexel = gl.getUniformLocation(prog, "uTexel");
+      uPointer = gl.getUniformLocation(prog, "uPointer");
+      uFloat = gl.getUniformLocation(prog, "uFloat");
+
+      quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      var aPos = gl.getAttribLocation(prog, "aPos");
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      var extFloat = gl.getExtension("OES_texture_float");
+      var extFloatLinear = gl.getExtension("OES_texture_float_linear");
+      var useFloat = !!extFloat;
+      tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      var filt = useFloat ? (extFloatLinear ? gl.LINEAR : gl.NEAREST) : gl.LINEAR;
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+      var W = 0, H = 0, DPR = 1, SW = 0, SH = 0, wide = false;
+      var U, A, texData, texDataF;
+      var pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false, lastMove: 0 };
+      var pointerShown = false;
+      var lastDrop = 0, lastDX = 0, lastDY = 0;
+      var windLevel = 1, windStopAt = 0;
+
+      function resize() {
+        var rect = stage.getBoundingClientRect();
+        W = Math.max(1, rect.width);
+        H = Math.max(1, rect.height);
+        DPR = Math.min(2, window.devicePixelRatio || 1);
+        glCanvas.width = Math.round(W * DPR);
+        glCanvas.height = Math.round(H * DPR);
+        wide = window.innerWidth > 560;
+        SW = Math.max(120, Math.min(520, Math.round(W / 2.9)));
+        SH = Math.max(60, Math.round(SW * H / W));
+        var n = SW * SH;
+        U = { prev: new Float32Array(n), cur: new Float32Array(n), next: new Float32Array(n) };
+        A = { prev: new Float32Array(n), cur: new Float32Array(n), next: new Float32Array(n) };
+        texData = new Uint8Array(n * 4);
+        texDataF = new Float32Array(n * 4);
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        if (useFloat) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SW, SH, 0, gl.RGBA, gl.FLOAT, texDataF);
+        else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SW, SH, 0, gl.RGBA, gl.UNSIGNED_BYTE, texData);
+        if (!pointer.x) {
+          pointer.tx = pointer.x = W * 0.76;
+          pointer.ty = pointer.y = H * 0.42;
+          lastDX = pointer.x; lastDY = pointer.y;
+        }
+      }
+
+      // капля: локальный «толчок» карты высот
+      function addDrop(F, cssX, cssY, radiusPx, strength) {
+        var gx = cssX / W * SW, gy = cssY / H * SH;
+        var gr = Math.max(1.4, radiusPx / W * SW);
+        var x0 = Math.max(1, Math.floor(gx - gr)), x1 = Math.min(SW - 2, Math.ceil(gx + gr));
+        var y0 = Math.max(1, Math.floor(gy - gr)), y1 = Math.min(SH - 2, Math.ceil(gy + gr));
+        for (var y = y0; y <= y1; y++) {
+          var dy = y - gy;
+          for (var x = x0; x <= x1; x++) {
+            var dx = x - gx;
+            var d = Math.sqrt(dx * dx + dy * dy);
+            if (d < gr) {
+              var f = 1 - d / gr;
+              F.cur[y * SW + x] += strength * f * f;
+            }
+          }
+        }
+      }
+
+      // шаг волнового уравнения: новые высоты = среднее соседей*2 - прошлое
+      function stepField(F, damp) {
+        var prev = F.prev, cur = F.cur, next = F.next;
+        for (var y = 1; y < SH - 1; y++) {
+          var row = y * SW;
+          for (var x = 1; x < SW - 1; x++) {
+            var i = row + x;
+            var v = (cur[i - 1] + cur[i + 1] + cur[i - SW] + cur[i + SW]) * 0.5 - prev[i];
+            v *= damp;
+            if (v > 3) v = 3; else if (v < -3) v = -3;
+            next[i] = v;
+          }
+        }
+        for (var x2 = 0; x2 < SW; x2++) { next[x2] = 0; next[(SH - 1) * SW + x2] = 0; }
+        for (var y2 = 0; y2 < SH; y2++) { next[y2 * SW] = 0; next[y2 * SW + SW - 1] = 0; }
+        F.prev = cur;
+        F.cur = next;
+        F.next = prev;
+      }
+
+      function uploadTexture() {
+        var n = SW * SH, p = 0, pf = 0, mx = 0;
+        if (useFloat) {
+          for (var i = 0; i < n; i++) {
+            var av = U.cur[i] < 0 ? -U.cur[i] : U.cur[i];
+            if (av > mx) mx = av;
+            texDataF[pf++] = U.cur[i];
+            texDataF[pf++] = A.cur[i];
+            texDataF[pf++] = 0;
+            texDataF[pf++] = 1;
+          }
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, SW, SH, gl.RGBA, gl.FLOAT, texDataF);
+        } else {
+          for (var i2 = 0; i2 < n; i2++) {
+            var av2 = U.cur[i2] < 0 ? -U.cur[i2] : U.cur[i2];
+            if (av2 > mx) mx = av2;
+            var ru = 0.5 + U.cur[i2] * 0.12;
+            var ga = 0.5 + A.cur[i2] * 0.12;
+            if (ru < 0) ru = 0; else if (ru > 1) ru = 1;
+            if (ga < 0) ga = 0; else if (ga > 1) ga = 1;
+            texData[p++] = Math.round(ru * 255);
+            texData[p++] = Math.round(ga * 255);
+            texData[p++] = 0;
+            texData[p++] = 255;
+          }
+          gl.bindTexture(gl.TEXTURE_2D, tex);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, SW, SH, gl.RGBA, gl.UNSIGNED_BYTE, texData);
+        }
+        try { hero.dataset.waveMax = mx.toFixed(2); } catch (e) {}
+        try { hero.dataset.texMode = useFloat ? "float" : "8bit"; } catch (e) {}
+      }
+
+      function draw(t) {
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+        gl.useProgram(prog);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.uniform1i(uH, 0);
+        gl.uniform2f(uRes, W, H);
+        gl.uniform1f(uTime, t * 0.001);
+        var th = document.documentElement.getAttribute("data-theme");
+        gl.uniform1f(uTheme, th === "dark" ? 1.0 : (th === "red" ? 2.0 : 0.0));
+        gl.uniform1f(uWind, windLevel);
+        gl.uniform2f(uTexel, 1 / SW, 1 / SH);
+        gl.uniform2f(uPointer, pointerShown ? pointer.x / W : -10.0, pointerShown ? pointer.y / H : -10.0);
+        gl.uniform1f(uFloat, useFloat ? 1 : 0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
+      function tick(t) {
+        rafId = 0;
+        if (paused || document.hidden) return;
+        if (!tick.prev) tick.prev = t;
+        var dt = Math.min(2.5, Math.max(0.4, (t - tick.prev) / 16.7));
+        tick.prev = t;
+
+        var k = Math.min(1, 0.12 * dt);
+        pointer.x += (pointer.tx - pointer.x) * k;
+        pointer.y += (pointer.ty - pointer.y) * k;
+
+        // капли только от движения курсора; без движения вода спокойна
+        var moved = Math.abs(pointer.tx - lastDX) + Math.abs(pointer.ty - lastDY);
+        if (moved > 5 && t - lastDrop > 30) {
+          lastDrop = t; lastDX = pointer.tx; lastDY = pointer.ty;
+          addDrop(U, pointer.tx, pointer.ty, wide ? 22 : 15, 2.4);
+        }
+        // лёгкая рябь от ветра: после движения курсора стихает и возвращается
+        var windTarget = t < windStopAt ? 0 : 1;
+        windLevel += (windTarget - windLevel) * Math.min(1, 0.06 * dt);
+        if (windLevel < 0.002) windLevel = 0;
+
+        stepField(U, Math.pow(0.984, dt));
+        stepField(A, Math.pow(0.986, dt));
+        uploadTexture();
+        draw(t);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function start() {
+        if (rafId || paused || document.hidden) return;
+        tick.prev = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function heroPoint(e) {
+        var rect = stage.getBoundingClientRect();
+        pointer.tx = e.clientX - rect.left;
+        pointer.ty = e.clientY - rect.top;
+        pointer.active = true;
+        pointerShown = true;
+        pointer.lastMove = performance.now();
+        windStopAt = performance.now() + 900;
+      }
+
+      resize();
+      window.addEventListener("resize", resize, { passive: true });
+
+      // статичный кадр при prefers-reduced-motion не запускаем — его рисует 2D-фолбэк
+      uploadTexture();
+      draw(0);
+
+      hero.addEventListener("pointermove", function (e) {
+        heroPoint(e);
+      }, { passive: true });
+      hero.addEventListener("pointerdown", function (e) {
+        heroPoint(e);
+        addDrop(U, pointer.tx, pointer.ty, wide ? 42 : 26, 4.4);
+        addDrop(U, pointer.tx, pointer.ty, wide ? 24 : 16, -1.9);
+        addDrop(U, pointer.tx + 26, pointer.ty + 14, wide ? 16 : 11, 1.7);
+        setHint("ВОЛНА ОТ КЛИКА — ДВИГАЙ КУРСОРОМ");
+        hero.dataset.bgState = "burst";
+      }, { passive: true });
+      hero.addEventListener("pointerleave", function () {
+        pointer.active = false;
+        pointer.lastMove = performance.now();
+      }, { passive: true });
+      // вода реагирует на курсор по всей странице (фон фиксированный)
+      window.addEventListener("pointermove", function (e) {
+        if (e.target instanceof Node && hero.contains(e.target)) return;
+        heroPoint(e);
+      }, { passive: true });
+      window.addEventListener("pointerdown", function (e) {
+        if (e.target instanceof Node && hero.contains(e.target)) return;
+        heroPoint(e);
+        addDrop(U, pointer.tx, pointer.ty, wide ? 42 : 26, 4.4);
+        addDrop(U, pointer.tx, pointer.ty, wide ? 24 : 16, -1.9);
+        addDrop(U, pointer.tx + 26, pointer.ty + 14, wide ? 16 : 11, 1.7);
+        setHint("ВОЛНА ОТ КЛИКА — ДВИГАЙ КУРСОРОМ");
+        hero.dataset.bgState = "burst";
+      }, { passive: true });
+
+      bindPause(start);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) start();
+      });
+      // смена темы при скролле: перерисовать фон, даже если анимация на паузе
+      window.addEventListener("themechange", function () {
+        if (paused) draw(performance.now());
+      });
+
+      if (reduceMotion) {
+        // уменьшенное движение: один статичный кадр без анимации
+        if (toggleBtn) toggleBtn.hidden = true;
+        setHint("СТАТИЧНЫЙ ФОН — АНИМАЦИЯ ОТКЛЮЧЕНА В СИСТЕМЕ");
+      } else {
+        start();
+      }
+    }
+
+    /* ========================================================
+       2D-ФОЛБЭК: белая вода с каустикой + мягкие красные круги
+       ======================================================== */
+    function start2D() {
+      var wctx = waterCanvas.getContext("2d");
+      var lctx = liquidCanvas.getContext("2d");
+      if (!wctx || !lctx) return;
+
+      liquidCanvas.style.filter = "blur(6px)";
+      liquidCanvas.style.mixBlendMode = "multiply";
+
+      var W = 0, H = 0, DPR = 1, wide = false;
+      var waterBuf = document.createElement("canvas");
+      var wbc = waterBuf.getContext("2d");
+      var WW = 0, WH = 0, wimg = null;
+
+      var pointer = { x: 0, y: 0, tx: 0, ty: 0, active: false, lastMove: 0 };
+      var ripples = [];
+      var frameNo = 0, lastSpawn = 0, lastSpawnX = 0, lastSpawnY = 0;
+
+      function resize() {
+        var rect = stage.getBoundingClientRect();
+        W = Math.max(1, rect.width);
+        H = Math.max(1, rect.height);
+        DPR = Math.min(1.6, window.devicePixelRatio || 1);
+        waterCanvas.width = Math.round(W * DPR);
+        waterCanvas.height = Math.round(H * DPR);
+        wctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        liquidCanvas.width = Math.round(W * DPR);
+        liquidCanvas.height = Math.round(H * DPR);
+        lctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        wide = window.innerWidth > 560;
+        WW = Math.max(120, Math.min(300, Math.round(W / 4.8)));
+        WH = Math.max(80, Math.round(WW * H / W));
+        waterBuf.width = WW; waterBuf.height = WH;
+        wimg = wbc.createImageData(WW, WH);
+        if (!pointer.x) {
+          pointer.tx = pointer.x = W * 0.76;
+          pointer.ty = pointer.y = H * 0.42;
+          lastSpawnX = pointer.x; lastSpawnY = pointer.y;
+        }
+      }
+
+      function addRipple(x, y, scale) {
+        var big = scale || 1;
+        var maxSize = (wide ? 104 : 66) * big;
+        var speed = (wide ? 5.0 : 3.6) * (0.92 + Math.random() * 0.22) * big;
+        var start = 2;
+        ripples.unshift({ x: x, y: y, size: start, maxSize: maxSize, speed: speed, opacity: 1, step: (speed / (maxSize - start)) / 2 });
+        if (ripples.length > 140) ripples.pop();
+      }
+
+      function renderWater(t) {
+        var data = wimg.data;
+        var sx = W / WW, sy = H / WH;
+        var time = t * 0.00016;
+        var p = 0;
+        for (var cy = 0; cy < WH; cy++) {
+          var py0 = cy * sy;
+          for (var cx = 0; cx < WW; cx++) {
+            var px0 = cx * sx;
+            var x = px0 * 0.0115;
+            var y = py0 * 0.0115;
+            var sA = Math.sin(x * 1.15 + time * 1.3 + Math.sin(y * 1.35 - time * 0.9) * 1.3);
+            var sB = Math.sin(y * 1.25 - time * 1.1 + Math.sin(x * 1.05 + time * 0.8) * 1.4);
+            var s1 = Math.sin(sA + sB + Math.sin((x - y) * 0.8 + time * 0.6) * 1.1);
+            var s2 = Math.sin(sA * 1.6 - sB * 1.25 + time * 0.7);
+            var u1 = Math.abs(s1), u2 = Math.abs(s2);
+            var u1_2 = u1 * u1, u1_4 = u1_2 * u1_2, r1 = u1_4 * u1_4 * u1;
+            var u2_2 = u2 * u2, u2_4 = u2_2 * u2_2, r2 = u2_4 * u2_4 * u2_2 * u2;
+            var ridge = 0.7 * r1 + 0.5 * r2;
+            if (ridge > 1.25) ridge = 1.25;
+            var v = Math.round(255 - (0.012 + 0.06 * ridge) * 255);
+            data[p++] = v; data[p++] = v; data[p++] = v; data[p++] = 255;
+          }
+        }
+        wbc.putImageData(wimg, 0, 0);
+        wctx.imageSmoothingEnabled = true;
+        wctx.imageSmoothingQuality = "high";
+        wctx.drawImage(waterBuf, 0, 0, WW, WH, 0, 0, W, H);
+      }
+
+      function drawRipples(dt) {
+        lctx.clearRect(0, 0, W, H);
+        lctx.lineWidth = wide ? 2.6 : 2;
+        for (var i = ripples.length - 1; i >= 0; i--) {
+          var r = ripples[i];
+          r.size += r.speed * dt;
+          r.opacity -= r.step * dt;
+          if (r.opacity <= 0) { ripples.splice(i, 1); continue; }
+          lctx.strokeStyle = "rgba(255,0,0," + Math.max(0, r.opacity).toFixed(3) + ")";
+          lctx.beginPath();
+          lctx.arc(r.x, r.y, Math.max(0.5, r.size), 0, TAU);
+          lctx.stroke();
+        }
+        lctx.fillStyle = "#FF0000";
+        lctx.beginPath();
+        lctx.arc(pointer.x, pointer.y, wide ? 6 : 4, 0, TAU);
+        lctx.fill();
+      }
+
+      function tick(t) {
+        rafId = 0;
+        if (paused || document.hidden) return;
+        if (!tick.prev) tick.prev = t;
+        var dt = Math.min(2.5, Math.max(0.4, (t - tick.prev) / 16.7));
+        tick.prev = t;
+        var k = Math.min(1, 0.12 * dt);
+        pointer.x += (pointer.tx - pointer.x) * k;
+        pointer.y += (pointer.ty - pointer.y) * k;
+        frameNo++;
+        if (frameNo % 2 === 0 || reduceMotion) renderWater(t);
+        drawRipples(dt);
+        if (!reduceMotion) rafId = requestAnimationFrame(tick);
+      }
+
+      function start() {
+        if (rafId || paused || document.hidden || reduceMotion) return;
+        tick.prev = 0;
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function pointFromEvent(e) {
+        var rect = stage.getBoundingClientRect();
+        pointer.tx = e.clientX - rect.left;
+        pointer.ty = e.clientY - rect.top;
+        pointer.active = true;
+        pointer.lastMove = performance.now();
+      }
+
+      function rippleFromMove() {
+        var now = performance.now();
+        var dx = pointer.tx - lastSpawnX, dy = pointer.ty - lastSpawnY;
+        if (dx * dx + dy * dy < 30) return;
+        if (now - lastSpawn < 26) return;
+        lastSpawn = now; lastSpawnX = pointer.tx; lastSpawnY = pointer.ty;
+        addRipple(pointer.tx, pointer.ty, 1);
+      }
+
+      resize();
+      window.addEventListener("resize", function () {
+        resize();
+        if (reduceMotion) tick(performance.now());
+      }, { passive: true });
+
+      if (reduceMotion) {
+        if (toggleBtn) toggleBtn.hidden = true;
+        setHint("СТАТИЧНЫЙ ФОН — АНИМАЦИЯ ОТКЛЮЧЕНА В СИСТЕМЕ");
+        addRipple(pointer.x, pointer.y, 1.4);
+        addRipple(pointer.x, pointer.y, 1.0);
+        addRipple(pointer.x, pointer.y, 0.7);
+        ripples[0].size = 30; ripples[0].opacity = 0.9;
+        ripples[1].size = 72; ripples[1].opacity = 0.7;
+        ripples[2].size = 120; ripples[2].opacity = 0.5;
+        tick(performance.now());
+        return;
+      }
+
+      hero.addEventListener("pointermove", function (e) { pointFromEvent(e); rippleFromMove(); }, { passive: true });
+      hero.addEventListener("pointerdown", function (e) {
+        pointFromEvent(e);
+        addRipple(pointer.tx, pointer.ty, 2.2);
+        addRipple(pointer.tx, pointer.ty, 1.5);
+        addRipple(pointer.tx, pointer.ty, 1.05);
+        for (var i = 0; i < 5; i++) {
+          addRipple(pointer.tx + (Math.random() - 0.5) * 46, pointer.ty + (Math.random() - 0.5) * 46, 0.7 + Math.random() * 0.4);
+        }
+        setHint("ВОЛНА ОТ КЛИКА — ДВИГАЙ КУРСОРОМ");
+        hero.dataset.bgState = "burst";
+      }, { passive: true });
+      hero.addEventListener("pointerleave", function () {
+        pointer.active = false;
+        pointer.lastMove = performance.now();
+      }, { passive: true });
+      window.addEventListener("pointermove", function (e) {
+        if (e.target instanceof Node && hero.contains(e.target)) return;
+        pointFromEvent(e); rippleFromMove();
+      }, { passive: true });
+      window.addEventListener("pointerdown", function (e) {
+        if (e.target instanceof Node && hero.contains(e.target)) return;
+        pointFromEvent(e);
+        addRipple(pointer.tx, pointer.ty, 2.2);
+        addRipple(pointer.tx, pointer.ty, 1.5);
+        addRipple(pointer.tx, pointer.ty, 1.05);
+        setHint("ВОЛНА ОТ КЛИКА — ДВИГАЙ КУРСОРОМ");
+        hero.dataset.bgState = "burst";
+      }, { passive: true });
+
+      bindPause(start);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) start();
+      });
+      start();
+    }
+
+    /* выбор пути: WebGL → 2D-фолбэк */
+    var gl = null;
+    if (!reduceMotion && glCanvas) {
+      try {
+        gl = glCanvas.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false })
+          || glCanvas.getContext("experimental-webgl");
+      } catch (e) { gl = null; }
+    }
+    if (gl) {
+      startWebGL(gl);
+    } else {
+      if (reduceMotion) {
+        // статичный кадр рисует 2D-фолбэк ниже
+      }
+      start2D();
+    }
+  })();
+
+  /* ============================================================
+     Слайдер отзывов
+     ============================================================ */
+  var reviews = [
+    { q: "Red Apple даёт возможность взглянуть на работы глазами международного жюри и понять, насколько идеи конкурентоспособны — не только для российского потребителя.", name: "Димитрий Ваяс", role: "Руководитель медийных активов группы АДВ", ini: "ДВ" },
+    { q: "Red Apple продолжает быть, пожалуй, самым важным креативным фестивалем страны. Жюри — международное, а церемония — всё масштабнее.", name: "Игорь Кирикчи", role: "Генеральный директор BBDO", ini: "ИК" },
+    { q: "Международное жюри даёт новый срез для креативного рынка и подсвечивает новые тренды. Организация — ярко, масштабно и стильно!", name: "Ольга Кутовая", role: "Креативный директор Dotorg", ini: "ОК" },
+    { q: "Red Apple — ключевой на российском рекламном рынке фестиваль: здесь встречаются агентства, бренды и эксперты, а кейсы получают честную оценку.", name: "Евгения Дубовская", role: "Media Direction Group", ini: "ЕД" }
+  ];
+  var revIndex = 0;
+  var revQuote = document.getElementById("revQuote");
+  var revName = document.getElementById("revName");
+  var revRole = document.getElementById("revRole");
+  var revIni = document.getElementById("revIni");
+  var revCounter = document.getElementById("revCounter");
+  var revPrev = document.getElementById("revPrev");
+  var revNext = document.getElementById("revNext");
+
+  function withQuotes(s) { return s.charAt(0) === "«" ? s : "«" + s + "»"; }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function renderReview() {
+    var r = reviews[revIndex];
+    var a = reviews[(revIndex + 1) % reviews.length];
+    var b = reviews[(revIndex + 2) % reviews.length];
+    if (revQuote) revQuote.textContent = r.q;
+    if (revName) revName.textContent = r.name;
+    if (revRole) revRole.textContent = r.role;
+    if (revIni) revIni.textContent = r.ini;
+    if (revCounter) revCounter.textContent = pad2(revIndex + 1) + " / " + pad2(reviews.length);
+    var s = [
+      ["side1Quote", withQuotes(a.q)], ["side1Ini", a.ini], ["side1Name", a.name], ["side1Role", a.role],
+      ["side2Quote", withQuotes(b.q)], ["side2Ini", b.ini], ["side2Name", b.name], ["side2Role", b.role]
+    ];
+    for (var i = 0; i < s.length; i++) {
+      var el = document.getElementById(s[i][0]);
+      if (el) el.textContent = s[i][1];
+    }
+  }
+
+  if (revPrev && revNext) {
+    revPrev.addEventListener("click", function () { revIndex = (revIndex - 1 + reviews.length) % reviews.length; renderReview(); });
+    revNext.addEventListener("click", function () { revIndex = (revIndex + 1) % reviews.length; renderReview(); });
+    renderReview();
+  }
+
+  /* ============================================================
+     Hero-reel: маленькое превью слева растёт на скролле до большого кадра
+     ============================================================ */
+  (function () {
+    var section = document.getElementById("hero");
+    var pin = document.getElementById("heroReelPin");
+    var slot = document.getElementById("heroReelSlot");
+    var reel = document.getElementById("heroReel");
+    var intro = document.getElementById("heroReelIntro");
+    var stats = document.getElementById("heroReelStats");
+    var dialog = document.getElementById("reelDialog");
+    var modalVideo = document.getElementById("reelVideo");
+    var inlineVideo = document.getElementById("heroReelVideo");
+    if (!section || !pin || !slot || !reel) return;
+
+    var VIDEO_SRC = "festival-red-apple.mp4";
+    if (inlineVideo && !inlineVideo.getAttribute("src")) inlineVideo.src = inlineVideo.getAttribute("data-src") || VIDEO_SRC;
+    if (modalVideo && !modalVideo.getAttribute("src")) modalVideo.src = modalVideo.getAttribute("data-src") || VIDEO_SRC;
+
+    function playInlineVideo() {
+      if (!inlineVideo || !inlineVideo.play) return;
+      try {
+        inlineVideo.muted = true;
+        var ip = inlineVideo.play();
+        if (ip && ip.catch) ip.catch(function () {});
+      } catch (e) {}
+    }
+    if (inlineVideo) {
+      inlineVideo.addEventListener("loadeddata", playInlineVideo);
+      inlineVideo.addEventListener("canplay", playInlineVideo);
+      playInlineVideo();
+    }
+
+    function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+    function smoothstep(a, b, x) { var t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); }
+
+    if (dialog && reel) {
+      reel.addEventListener("click", function () {
+        if (inlineVideo) { try { inlineVideo.pause(); } catch (e) {} }
+        if (typeof dialog.showModal === "function") {
+          if (!dialog.open) dialog.showModal();
+          document.documentElement.classList.add("reel-dialog-open");
+        }
+        if (modalVideo) {
+          try { modalVideo.currentTime = 0; } catch (e) {}
+          try { var pr = modalVideo.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+        }
+      });
+      var closeBtn = dialog.querySelector("[data-reel-close]");
+      function closeDialog() {
+        if (modalVideo) { try { modalVideo.pause(); } catch (e) {} }
+        if (typeof dialog.close === "function") { if (dialog.open) dialog.close(); }
+        else dialog.removeAttribute("open");
+        document.documentElement.classList.remove("reel-dialog-open");
+        playInlineVideo();
+      }
+      if (closeBtn) closeBtn.addEventListener("click", closeDialog);
+      dialog.addEventListener("click", function (e) { if (e.target === dialog) closeDialog(); });
+      dialog.addEventListener("close", function () {
+        document.documentElement.classList.remove("reel-dialog-open");
+        if (modalVideo) { try { modalVideo.pause(); } catch (e) {} }
+        playInlineVideo();
+      });
+    }
+
+    if (reduceMotion) {
+      reel.style.setProperty("--reel-overlay", "1");
+      return;
+    }
+
+    section.classList.add("is-reel-motion");
+    var raf = 0;
+    var lastW = 0, lastH = 0, lastSectionH = 0;
+    var rects = null;
+
+    function measure() {
+      var pinRect = pin.getBoundingClientRect();
+      var slotRect = slot.getBoundingClientRect();
+      var originRect = reel.offsetParent ? reel.offsetParent.getBoundingClientRect() : pinRect;
+      var margin = window.innerWidth <= 700 ? 8 : 24;
+      lastW = window.innerWidth;
+      lastH = window.innerHeight;
+      lastSectionH = section.offsetHeight;
+      var slotRelPinX = slotRect.left - pinRect.left;
+      var slotRelPinY = slotRect.top - pinRect.top;
+      var originLeft = originRect.left - pinRect.left;
+      var originTop = originRect.top - pinRect.top;
+      var from = { x: slotRect.left - originRect.left, y: slotRect.top - originRect.top, w: slotRect.width, h: slotRect.height };
+      var maxScroll = Math.max(1, section.offsetHeight - window.innerHeight);
+      var topAtEnd = Math.max(margin, slotRelPinY - maxScroll);
+      var startScroll = Math.max(0, slotRelPinY - window.innerHeight * 0.5);
+      rects = {
+        from: from,
+        to: { x: margin - originLeft, y: slotRelPinY - originTop, w: pinRect.width - margin * 2, h: Math.max(160, window.innerHeight - topAtEnd - margin) },
+        startScroll: Math.min(startScroll, Math.max(0, maxScroll - 1)),
+        maxScroll: maxScroll
+      };
+    }
+
+    function apply() {
+      raf = 0;
+      if (!rects) measure();
+      var rect = section.getBoundingClientRect();
+      if (window.innerWidth !== lastW || window.innerHeight !== lastH || section.offsetHeight !== lastSectionH) measure();
+      var scrolled = Math.max(0, -rect.top);
+      var span = Math.max(1, rects.maxScroll - rects.startScroll);
+      var p = clamp01((scrolled - rects.startScroll) / span);
+      var e = p * p * (3 - 2 * p);
+      var x = rects.from.x + (rects.to.x - rects.from.x) * e;
+      var y = rects.from.y + (rects.to.y - rects.from.y) * e;
+      var w = rects.from.w + (rects.to.w - rects.from.w) * e;
+      var h = rects.from.h + (rects.to.h - rects.from.h) * e;
+      reel.style.width = w.toFixed(2) + "px";
+      reel.style.height = h.toFixed(2) + "px";
+      reel.style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0)";
+      var overlay = smoothstep(0.62, 0.98, p);
+      reel.style.setProperty("--reel-overlay", overlay.toFixed(3));
+      if (stats) {
+        stats.style.opacity = "1";
+        stats.style.transform = "none";
+      }
+      section.dataset.reelProgress = p.toFixed(3);
+    }
+
+    var fallbackTimer = 0;
+    function request() {
+      if (raf || fallbackTimer) return;
+      raf = requestAnimationFrame(function () { raf = 0; if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = 0; } apply(); });
+      fallbackTimer = setTimeout(function () { fallbackTimer = 0; if (raf) { cancelAnimationFrame(raf); raf = 0; } apply(); }, 80);
+    }
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", function () { measure(); request(); });
+    window.addEventListener("load", function () { measure(); request(); });
+    if (document.fonts && document.fonts.ready) {
+      try { document.fonts.ready.then(function () { measure(); request(); }); } catch (err) {}
+    }
+    measure();
+    request();
+  })();
+
+  /* Тема фона по скроллу: блоки [data-theme] переключают фон и цвет текста */
+  (function () {
+    var chapters = Array.prototype.slice.call(document.querySelectorAll("[data-theme]"));
+    if (!chapters.length) return;
+    var current = "";
+    function applyTheme() {
+      var line = window.innerHeight * 0.42;
+      var active = chapters[0];
+      for (var i = 0; i < chapters.length; i++) {
+        var r = chapters[i].getBoundingClientRect();
+        if (r.top <= line) active = chapters[i];
+      }
+      if (window.scrollY <= 0) active = chapters[0];
+      var th = active.getAttribute("data-theme") || "light";
+      if (th !== current) {
+        current = th;
+        if (th === "light") document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", th);
+        window.dispatchEvent(new Event("themechange"));
+      }
+    }
+    window.addEventListener("scroll", applyTheme, { passive: true });
+    window.addEventListener("resize", applyTheme);
+    applyTheme();
+  })();
+
+  /* Шапка: во всю ширину; прячется при скролле вниз, появляется при скролле вверх с блюром */
+  (function () {
+    var top = document.querySelector(".site-top");
+    if (!top) return;
+    var lastY = window.scrollY;
+    function onHeaderScroll() {
+      var y = window.scrollY;
+      var dy = y - lastY;
+      if (y <= 8) {
+        top.classList.remove("is-hidden", "is-blurred");
+      } else if (dy > 4) {
+        top.classList.add("is-hidden");
+        top.classList.remove("is-blurred");
+      } else if (dy < -4) {
+        top.classList.remove("is-hidden");
+        top.classList.add("is-blurred");
+      }
+      lastY = y;
+    }
+    window.addEventListener("scroll", onHeaderScroll, { passive: true });
+    onHeaderScroll();
+  })();
+})();
+</script>
+</body>
+</html>
