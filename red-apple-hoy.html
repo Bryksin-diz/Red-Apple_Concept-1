@@ -486,6 +486,16 @@ html.reel-dialog-open{overflow:hidden}
 
   .hoy-section.hoy-subscribe{background:rgba(0,0,0,.84)!important}
 
+
+  /* final: blocks keep their own backgrounds and naturally slide over previous */
+  .page{background:transparent!important}
+  .hoy-hero,.hoy-section.hoy-why,.hoy-section.hoy-why-adv{background:transparent!important}
+  .hoy-section.hoy-dirs,.hoy-section.hoy-partners{background:#F4F4F2!important;color:#000!important}
+  .hoy-section.hoy-cases,.hoy-section.hoy-price,.hoy-section.hoy-jury{background:#FFFFFF!important;color:#000!important}
+  .hoy-section.hoy-reviews,.hoy-section.hoy-stages{background:#000000!important;color:#fff!important}
+  .hoy-section.hoy-subscribe{background:rgba(0,0,0,.84)!important;color:#fff!important}
+  .hoy-footer{background:rgba(255,255,255,.24)!important}
+
 </style>
 </head>
 <body>
@@ -494,7 +504,6 @@ html.reel-dialog-open{overflow:hidden}
   <canvas id="bg"></canvas><canvas id="liquid"></canvas><canvas id="gl"></canvas>
 </div>
 <div class="veil" aria-hidden="true"></div>
-<div class="scroll-transition-bg" id="scrollBg" aria-hidden="true"></div>
 
 <!-- ================= HEADER ================= -->
 <header class="site-top">
@@ -1811,44 +1820,6 @@ html.reel-dialog-open{overflow:hidden}
 </script>
 
 
-<script>
-(function(){
-  var layer=document.getElementById("scrollBg");
-  if(!layer) return;
-  var stops=[
-    {sel:"#hero",color:"rgba(255,255,255,0)"},
-    {sel:"#why",color:"rgba(255,255,255,0)"},
-    {sel:".hoy-why-adv",color:"rgba(255,255,255,0)"},
-    {sel:"#directions",color:"rgb(244,244,242)"},
-    {sel:"#winners",color:"rgb(255,255,255)"},
-    {sel:"#reviews",color:"rgb(0,0,0)"},
-    {sel:"#price",color:"rgb(255,255,255)"},
-    {sel:"#stages",color:"rgb(0,0,0)"},
-    {sel:"#jury",color:"rgb(255,255,255)"},
-    {sel:"#partners",color:"rgb(244,244,242)"},
-    {sel:"#subscribe",color:"rgba(0,0,0,.82)"},
-    {sel:".hoy-footer",color:"rgba(255,255,255,0)"}
-  ].map(function(x){return {el:document.querySelector(x.sel),color:x.color};}).filter(function(x){return x.el;});
-  var current=null, ticking=false;
-  function pick(){
-    ticking=false;
-    var line=window.innerHeight*0.32;
-    var active=stops[0];
-    for(var i=0;i<stops.length;i++){
-      var el=stops[i].el;
-      if(stops[i].sel===".hoy-footer") continue;
-      if(el.getBoundingClientRect().top<=line) active=stops[i];
-    }
-    var foot=document.querySelector(".hoy-footer");
-    if(foot && foot.getBoundingClientRect().top<=window.innerHeight*0.55) active={color:"rgba(255,255,255,0)"};
-    if(active.color!==current){ current=active.color; layer.style.backgroundColor=current; }
-  }
-  function onScroll(){ pick(); }
-  window.addEventListener("scroll",onScroll,{passive:true});
-  window.addEventListener("resize",onScroll);
-  pick();
-})();
-</script>
 
 </body>
 </html>
