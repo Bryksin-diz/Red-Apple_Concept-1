@@ -511,6 +511,8 @@ html.reel-dialog-open{overflow:hidden}
   @media (max-width:700px){
     .page > .hoy-section:not(.hoy-why):not(.hoy-why-adv){box-shadow:0 -18px 42px rgba(0,0,0,.16)}
   }
+  .hoy-section.hoy-stats{padding-top:clamp(72px,7vw,112px);padding-bottom:clamp(100px,10vw,160px)}
+  .hoy-section.hoy-stats .hoy-numbers{margin:0}
 
   /* Scroll reveal effects */
   @keyframes hoyHeroIn{from{opacity:0;transform:translate3d(0,34px,0)}to{opacity:1;transform:none}}
@@ -578,6 +580,18 @@ html.reel-dialog-open{overflow:hidden}
   <span class="sr-only" id="bgHint">Двигай курсором — по воде расходятся круги</span>
 </section>
 
+<!-- ================= STATS ================= -->
+<section class="hoy-section hoy-why hoy-stats" id="stats" aria-label="Фестиваль в цифрах">
+  <div class="hoy-wrap">
+    <div class="hoy-numbers">
+      <div class="hoy-number"><b>90+</b><span>Членов жюри</span></div>
+      <div class="hoy-number"><b>40+</b><span>Стран</span></div>
+      <div class="hoy-number"><b>375+</b><span>Каннских львов</span></div>
+      <div class="hoy-number"><b>7</b><span>Залов церемонии</span></div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= WHY ================= -->
 <section class="hoy-section hoy-why" id="why" aria-labelledby="why-title">
   <div class="hoy-wrap">
@@ -590,12 +604,6 @@ html.reel-dialog-open{overflow:hidden}
     <div class="hoy-about-actions">
       <a class="pill pill-black" href="#price">Условия участия <span class="plus">→</span></a>
       <a class="pill pill-line" href="#directions">Выбрать направление</a>
-    </div>
-    <div class="hoy-numbers">
-      <div class="hoy-number"><b>90+</b><span>Членов жюри</span></div>
-      <div class="hoy-number"><b>40+</b><span>Стран</span></div>
-      <div class="hoy-number"><b>375+</b><span>Каннских львов</span></div>
-      <div class="hoy-number"><b>7</b><span>Залов церемонии</span></div>
     </div>
     <div class="hoy-video-zoom" id="videoZoom">
       <div class="hoy-video-stage">
