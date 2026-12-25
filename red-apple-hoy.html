@@ -1841,25 +1841,41 @@ html.reel-dialog-open{overflow:hidden}
 (function(){
   var sections = Array.prototype.slice.call(document.querySelectorAll('.page > .hoy-section:not(.hoy-why):not(.hoy-why-adv)'));
   if(!sections.length) return;
-  function clampTop(el){
-    var vh = window.innerHeight || document.documentElement.clientHeight;
-    var top = Math.min(0, vh - el.offsetHeight);
-    el.style.top = top + 'px';
-  }
-  function update(){
+  function vh(){ return window.innerHeight || document.documentElement.clientHeight; }
+  function clamp(v){ return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function ease(t){ return t * t * (3 - 2 * t); }
+  function layout(){
     for(var i = 0; i < sections.length; i++){
       var el = sections[i];
       el.style.zIndex = String(2 + i);
-      clampTop(el);
+      el.style.top = Math.min(0, vh() - el.offsetHeight) + 'px';
     }
   }
+  function shift(){
+    var height = vh();
+    var amp = Math.min(120, Math.max(54, height * 0.12));
+    for(var i = 0; i < sections.length; i++){
+      var el = sections[i];
+      var next = sections[i + 1];
+      var y = 0;
+      if(next){
+        var pinTop = parseFloat(el.style.top) || 0;
+        var nextTop = parseFloat(next.style.top) || 0;
+        var start = Math.min(height, pinTop + el.offsetHeight);
+        var r = next.getBoundingClientRect();
+        var p = clamp((start - r.top) / Math.max(1, start - nextTop));
+        y = -amp * ease(p);
+      }
+      el.style.transform = y ? 'translate3d(0,' + y.toFixed(2) + 'px,0)' : '';
+    }
+  }
+  function update(){ layout(); shift(); }
+  window.addEventListener('scroll', shift, { passive: true });
   window.addEventListener('resize', update);
   window.addEventListener('load', update);
   update();
   if(window.ResizeObserver){
-    var ro = new ResizeObserver(function(entries){
-      for(var i = 0; i < entries.length; i++) clampTop(entries[i].target);
-    });
+    var ro = new ResizeObserver(function(){ update(); });
     for(var j = 0; j < sections.length; j++) ro.observe(sections[j]);
   }
 })();
