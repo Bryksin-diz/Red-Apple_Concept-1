@@ -565,6 +565,78 @@ html.reel-dialog-open{overflow:hidden}
     .hoy-why .hoy-video-zoom{margin-top:42px}
     section[id]{scroll-margin-top:80px}
   }
+
+  /* ===== menu like festival.ru + rebuilt hero ===== */
+  .hoy-menu-btn{justify-self:start;display:inline-flex;align-items:center;gap:10px;padding:10px 0;border:0;background:transparent;color:var(--black);font-family:inherit;font-size:11px;font-weight:800;letter-spacing:.11em;line-height:1;text-transform:uppercase;cursor:pointer}
+  .hoy-menu-lines{display:flex;flex-direction:column;justify-content:center;gap:6px;width:26px;height:18px;flex:none}
+  .hoy-menu-lines i{display:block;width:100%;height:2px;border-radius:2px;background:currentColor}
+  .hoy-menu-btn:hover .hoy-menu-label{color:var(--red)}
+  .hoy-menu-btn:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+  .hoy-menu{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;padding:clamp(18px,2.6vw,36px) clamp(20px,3vw,48px) clamp(22px,2.6vw,36px);background:var(--red);color:#fff;opacity:0;visibility:hidden;pointer-events:none;overflow-y:auto;overscroll-behavior:contain;transition:opacity .26s ease,visibility .26s ease}
+  .hoy-menu.is-open{opacity:1;visibility:visible;pointer-events:auto}
+  .hoy-menu-top{display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .hoy-menu-brand{display:inline-flex;align-items:baseline;gap:10px;color:#fff;text-decoration:none;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+  .hoy-menu-brand span{font-size:9px;font-weight:700;letter-spacing:.11em;color:rgba(255,255,255,.72)}
+  .hoy-menu-close{display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:0 18px;border:1px solid rgba(255,255,255,.65);border-radius:999px;background:transparent;color:#fff;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+  .hoy-menu-close:hover{background:#fff;border-color:#fff;color:#000}
+  .hoy-menu-close:focus-visible,.hoy-menu a:focus-visible{outline:2px solid #fff;outline-offset:4px}
+  .hoy-menu-grid{flex:1;display:grid;grid-template-columns:minmax(160px,220px) minmax(0,1fr);gap:clamp(28px,7vw,120px);align-items:start;width:100%;max-width:1480px;margin:0 auto;padding:clamp(42px,6vw,84px) 0 clamp(28px,4vw,56px)}
+  .hoy-menu-dirs{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(16px,1.8vw,26px)}
+  .hoy-menu-dirs a{color:#fff;text-decoration:none;font-size:clamp(13px,1.05vw,15px);font-weight:700;line-height:1.25;transition:opacity .18s ease,transform .18s ease}
+  .hoy-menu-dirs a:hover{opacity:.7;transform:translateX(4px)}
+  .hoy-menu-links{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(2px,.5vw,7px)}
+  .hoy-menu-links a{color:#fff;text-decoration:none;font-size:clamp(30px,3.55vw,54px);line-height:1.1;letter-spacing:-.035em;font-weight:500;transition:opacity .18s ease,transform .18s ease}
+  .hoy-menu-links a:hover{opacity:.72;transform:translateX(8px)}
+  .hoy-menu-foot{display:flex;align-items:center;justify-content:space-between;gap:18px 24px;flex-wrap:wrap;padding-top:18px;border-top:1px solid rgba(255,255,255,.35);font-size:12px;font-weight:700}
+  .hoy-menu-foot a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.55);padding-bottom:3px}
+  .hoy-menu-foot a:hover{border-color:#fff}
+  html.menu-open,html.menu-open body{overflow:hidden}
+  .hoy-hero-grid{grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:clamp(32px,4vw,72px);align-items:end}
+  .hoy-hero-copy{max-width:none}
+  .hoy-hero-copy h1{font-size:clamp(42px,5.3vw,90px);line-height:.9;letter-spacing:-.05em;text-wrap:balance}
+  .hoy-hero .hoy-lede{max-width:620px;font-size:clamp(17px,1.35vw,23px);line-height:1.35;color:var(--black)}
+  .hoy-hero-stage{justify-self:end;width:100%;max-width:380px;align-items:flex-start;text-align:left;padding:clamp(22px,2vw,30px);border:1px solid rgba(0,0,0,.14);border-radius:24px;background:rgba(255,255,255,.64);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 22px 60px rgba(0,0,0,.08)}
+  .hoy-stage-label{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+  .hoy-stage-label::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+  .hoy-stage-title{font-size:clamp(28px,2.5vw,42px);line-height:1;letter-spacing:-.03em}
+  .hoy-stage-now{margin-top:12px;font-size:15px;font-weight:700;line-height:1.4}
+  .hoy-stage-dates{margin-top:6px;font-size:13px;line-height:1.45}
+  .hoy-hero-actions{display:flex;flex-wrap:nowrap;gap:10px;margin-top:24px;width:100%}
+  .hoy-hero-actions .pill{flex:1 1 auto;min-height:46px;padding:0 16px;font-size:10px;letter-spacing:.07em;white-space:nowrap}
+  @media (max-width:1000px){
+    .hoy-head{grid-template-columns:auto minmax(0,1fr) auto;gap:14px}
+    .hoy-menu-btn{grid-column:1}
+    .hoy-brand{grid-column:2;justify-self:center}
+    .hoy-head-right{grid-column:3}
+    .hoy-hero-grid{grid-template-columns:1fr;gap:28px;align-items:start}
+    .hoy-hero-copy h1{font-size:clamp(38px,6.6vw,66px)}
+    .hoy-hero-stage{grid-column:1;justify-self:start;max-width:480px}
+    .hoy-menu-grid{grid-template-columns:minmax(150px,210px) minmax(0,1fr);gap:clamp(24px,5vw,56px)}
+  }
+  @media (max-width:700px){
+    .hoy-head{padding:0 16px;gap:10px}
+    .hoy-menu-btn{padding:8px 0}
+    .hoy-menu-label{display:none}
+    .hoy-menu-lines{width:24px}
+    .hoy-brand{gap:8px}
+    .hoy-brand svg{height:38px}
+    .hoy-brand b{font-size:10px}
+    .hoy-head-right .pill{padding:0 14px;min-height:40px;font-size:9px}
+    .hoy-hero{padding:104px 20px 84px}
+    .hoy-hero-grid{grid-template-columns:1fr;gap:24px}
+    .hoy-hero-copy h1{font-size:clamp(32px,9vw,46px)}
+    .hoy-hero .hoy-lede{font-size:16px}
+    .hoy-hero-stage{max-width:none;padding:20px 18px;border-radius:20px}
+    .hoy-stage-title{font-size:clamp(27px,7.4vw,34px)}
+    .hoy-hero-actions{gap:8px}
+    .hoy-hero-actions .pill{flex:1 1 0;min-width:0;min-height:44px;padding:0 8px;font-size:8.5px;letter-spacing:.04em}
+    .hoy-menu{padding:18px 20px 24px}
+    .hoy-menu-grid{grid-template-columns:1fr;gap:26px;padding:26px 0 24px}
+    .hoy-menu-dirs{flex-direction:row;flex-wrap:wrap;gap:10px 18px}
+    .hoy-menu-links{gap:8px}
+    .hoy-menu-links a{font-size:clamp(27px,8vw,36px);line-height:1.05}
+    .hoy-menu-foot{gap:12px 18px}
+  }
 </style>
 </head>
 <body>
@@ -577,13 +649,10 @@ html.reel-dialog-open{overflow:hidden}
 <!-- ================= HEADER ================= -->
 <header class="site-top">
   <div class="hoy-head">
-    <nav class="hoy-nav" aria-label="Основная навигация">
-      <a href="#hero">Главная</a>
-      <a href="#why">О фестивале</a>
-      <a href="#directions">Направления</a>
-      <a href="#winners">Кейсы</a>
-      <a href="#price">Участие</a>
-    </nav>
+    <button class="hoy-menu-btn" type="button" aria-controls="hoyMenu" aria-expanded="false">
+      <span class="hoy-menu-lines" aria-hidden="true"><i></i><i></i></span>
+      <span class="hoy-menu-label">Меню</span>
+    </button>
     <a class="hoy-brand" href="#hero" aria-label="Red Apple — на главную">
       <svg class="site-logo" viewBox="0 0 257.225 464" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g id="&#208;&#151;&#208;&#189;&#208;&#176;&#208;&#186; &#194;&#171;&#208;&#154;&#209;&#128;&#208;&#176;&#209;&#129;&#208;&#189;&#208;&#190;&#208;&#181; &#209;&#143;&#208;&#177;&#208;&#187;&#208;&#190;&#208;&#186;&#208;&#190;&#194;&#187; &#208;&#184;&#208;&#183; &#208;&#177;&#209;&#128;&#208;&#181;&#208;&#189;&#208;&#180;&#208;&#177;&#209;&#131;&#208;&#186;&#208;&#176;"><path d="M229.851 91.5416C235.33 97.0203 240.617 96.254 243.835 93.0358C247.053 89.8176 247.82 84.5305 242.341 79.0519C236.862 73.5733 231.537 74.3012 228.319 77.5194C225.101 80.7376 224.373 86.063 229.851 91.5416ZM250.655 70.7382C259.811 79.8948 259.045 91.2351 250.54 99.7404C242.035 108.246 230.694 109.012 221.538 99.8553C212.381 90.6988 213.109 79.3201 221.614 70.8148C230.12 62.3095 241.498 61.5816 250.655 70.7382Z" fill="currentColor"/><path d="M219.933 129.351L211.925 137.359L184.149 109.582L192.156 101.575L205.527 114.946L205.566 114.908L201.045 92.6868L210.163 83.5685L214.224 105.713L238.093 111.192L228.783 120.501L206.102 115.444L206.064 115.482L219.933 129.351Z" fill="currentColor"/><path d="M175.933 145.46C181.412 150.938 186.699 150.172 189.917 146.954C193.135 143.736 193.901 138.449 188.423 132.97C182.944 127.492 177.619 128.219 174.401 131.438C171.182 134.656 170.454 139.981 175.933 145.46ZM196.737 124.656C205.893 133.813 205.127 145.153 196.622 153.659C188.116 162.164 176.776 162.93 167.619 153.774C158.463 144.617 159.191 133.238 167.696 124.733C176.201 116.228 187.58 115.5 196.737 124.656Z" fill="currentColor"/><path d="M156.176 193.108L154.375 194.909L147.479 188.013L148.092 187.4C150.276 185.216 149.241 181.193 140.698 172.037L131.541 162.191L152.574 141.157L180.351 168.933L172.343 176.941L151.463 156.061L145.87 161.654L153.647 170.274C160.313 177.554 163.072 186.212 156.176 193.108Z" fill="currentColor"/><path d="M143.004 206.28L130.936 218.348L103.16 190.572L125.534 168.198L132.392 175.056L118.025 189.423L121.396 192.794L125.879 188.312C132.392 181.799 138.981 178.734 145.763 185.515C152.506 192.258 149.939 199.345 143.004 206.28ZM127.028 198.426L132.43 203.828L136.376 199.882C138.675 197.583 139.058 195.361 137.181 193.484C135.38 191.683 133.273 192.181 131.089 194.365L127.028 198.426Z" fill="currentColor"/><path d="M112.125 237.159L103.16 246.124L99.7116 229.497C95.4589 231.068 90.5167 230.187 86.5322 226.202C79.3679 219.038 82.4712 211.261 89.7505 203.981L100.478 193.254L128.254 221.03L120.247 229.037L111.627 220.417L109.06 222.984L112.125 237.159ZM102.317 217.62L105.573 214.364L98.9453 207.736L95.6888 210.992C93.1219 213.559 93.2368 216.203 95.1908 218.157C97.1447 220.111 99.7499 220.187 102.317 217.62Z" fill="currentColor"/><path d="M227.531 49.7674L199.755 21.9911L221.746 0L228.604 6.85786L214.62 20.8418L218.145 24.3665L231.401 11.1105L238.297 18.0067L225.041 31.2626L228.642 34.864L242.78 20.7268L249.676 27.623L227.531 49.7674Z" fill="currentColor"/><path d="M191.539 57.8686C197.018 63.3472 202.305 62.5809 205.523 59.3627C208.741 56.1445 209.507 50.8575 204.029 45.3788C198.55 39.9002 193.225 40.6281 190.006 43.8463C186.788 47.0646 186.06 52.3899 191.539 57.8686ZM212.342 37.0651C221.499 46.2217 220.733 57.5621 212.227 66.0673C203.722 74.5726 192.382 75.3389 183.225 66.1823C174.069 57.0257 174.797 45.647 183.302 37.1417C191.807 28.6365 203.186 27.9085 212.342 37.0651Z" fill="currentColor"/><path d="M160.166 61.5801L168.173 53.5728L195.95 81.3491L187.942 89.3563L177.445 78.8588L167.905 88.3985L178.403 98.896L170.395 106.903L142.619 79.127L150.626 71.1198L161.009 81.5023L170.549 71.9626L160.166 61.5801Z" fill="currentColor"/><path d="M127.697 121.634C118.694 112.63 118.617 101.826 127.276 93.1677C134.402 86.0417 143.903 84.7391 152.025 90.6392L144.133 98.5314C140.838 96.386 137.16 96.6925 134.249 99.6042C130.762 103.091 130.877 108.109 136.049 113.282C141.26 118.492 146.279 118.607 149.765 115.121C152.677 112.209 152.983 108.301 150.914 105.083L158.768 97.2288C164.707 105.389 163.366 114.929 156.201 122.093C147.543 130.752 136.739 130.675 127.697 121.634Z" fill="currentColor"/><path d="M114.815 162.484L97.1144 124.632L105.888 115.858L143.74 133.559L135.043 142.255L128.99 139.037L120.14 147.887L123.358 153.941L114.815 162.484ZM110.294 129.076L116.041 140.033L121.174 134.899L110.294 129.076Z" fill="currentColor"/><path d="M67.2792 154.467L78.5812 143.165C85.8222 135.924 93.1015 132.323 100.649 139.87C108.196 147.418 104.557 154.659 97.3158 161.9L94.021 165.194L103.063 174.236L95.0554 182.243L67.2792 154.467ZM85.7839 148.912L81.7611 152.935L87.5462 158.72L91.569 154.697C93.8677 152.398 94.3275 150.176 92.3353 148.184C90.3047 146.153 88.0826 146.613 85.7839 148.912Z" fill="currentColor"/><path d="M76.5151 200.784L68.5079 208.791L40.7316 181.015L48.7388 173.007L62.1097 186.378L62.148 186.34L57.6272 164.119L66.7455 155.001L70.8066 177.145L94.675 182.624L85.3652 191.934L62.6844 186.876L62.6461 186.915L76.5151 200.784Z" fill="currentColor"/><path class="site-logo-circle" d="M31.1615 289.578C16.2757 303.874 6.15229 322.075 2.04305 341.905C-2.06619 361.734 0.0564529 382.268 8.11165 400.931C16.1669 419.594 29.8008 435.572 47.2991 446.775C64.7974 458.005 85.3436 464 106.38 464C127.416 464 147.989 458.005 165.487 446.775C182.986 435.545 196.62 419.594 204.675 400.931C212.73 382.268 214.826 361.707 210.716 341.905C206.607 322.075 196.484 303.874 181.598 289.578C161.65 270.427 134.6 259.658 106.38 259.658C78.1592 259.658 51.109 270.427 31.1615 289.578Z" fill="currentColor"/></g></svg>
       <span><b>RED APPLE</b></span>
@@ -596,6 +665,39 @@ html.reel-dialog-open{overflow:hidden}
   </div>
 </header>
 
+<!-- ================= MENU OVERLAY ================= -->
+<div class="hoy-menu" id="hoyMenu" role="dialog" aria-modal="true" aria-label="Меню сайта" aria-hidden="true" inert>
+  <div class="hoy-menu-top">
+    <a class="hoy-menu-brand" href="#hero" aria-label="Red Apple — на главную">RED APPLE <span>37-й сезон</span></a>
+    <button class="hoy-menu-close" type="button" aria-label="Закрыть меню">Закрыть <span aria-hidden="true">✕</span></button>
+  </div>
+  <div class="hoy-menu-grid">
+    <nav class="hoy-menu-dirs" aria-label="Направления">
+      <a href="#directions">Креатив</a>
+      <a href="#directions">Медиа</a>
+      <a href="#directions">Маркетинг</a>
+      <a href="#directions">Молодые креаторы</a>
+    </nav>
+    <nav class="hoy-menu-links" aria-label="Разделы сайта">
+      <a href="#why">О фестивале</a>
+      <a href="https://history.festival.ru" target="_blank" rel="noopener noreferrer">История фестиваля</a>
+      <a href="#price">Условия участия</a>
+      <a href="#jury">Жюри</a>
+      <a href="#winners">Победители</a>
+      <a href="https://festival.ru/spec/" target="_blank" rel="noopener noreferrer">Специальные награды</a>
+      <a href="https://festival.ru/faq/" target="_blank" rel="noopener noreferrer">Часто задаваемые вопросы</a>
+      <a href="#partners">Партнеры</a>
+      <a href="https://festival.ru/contacts/" target="_blank" rel="noopener noreferrer">Контакты</a>
+      <a href="https://festival.ru/news/" target="_blank" rel="noopener noreferrer">Блог</a>
+      <a href="https://lectures.festival.ru/" target="_blank" rel="noopener noreferrer">Цикл лекций</a>
+    </nav>
+  </div>
+  <div class="hoy-menu-foot">
+    <a href="#price">Подать работу <span aria-hidden="true">→</span></a>
+    <a href="#subscribe">Подписаться на новости</a>
+  </div>
+</div>
+
 <main class="page">
 <!-- ================= HERO ================= -->
 <section class="hoy-hero" id="hero" aria-label="Первый экран — 37-й Московский международный фестиваль рекламы «Красное яблоко»">
@@ -604,7 +706,6 @@ html.reel-dialog-open{overflow:hidden}
       <h1>37-Й МОСКОВСКИЙ<br>МЕЖДУНАРОДНЫЙ<br>ФЕСТИВАЛЬ<br>РЕКЛАМЫ</h1>
       <p class="hoy-lede">Главный рекламный фестиваль страны, ежегодно объединяющий агентства, бренды и звёзд индустрии со всего мира.</p>
     </div>
-    <div class="hoy-hero-mark" aria-hidden="true"><svg class="site-logo" viewBox="0 0 257.225 464" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g id="&#208;&#151;&#208;&#189;&#208;&#176;&#208;&#186; &#194;&#171;&#208;&#154;&#209;&#128;&#208;&#176;&#209;&#129;&#208;&#189;&#208;&#190;&#208;&#181; &#209;&#143;&#208;&#177;&#208;&#187;&#208;&#190;&#208;&#186;&#208;&#190;&#194;&#187; &#208;&#184;&#208;&#183; &#208;&#177;&#209;&#128;&#208;&#181;&#208;&#189;&#208;&#180;&#208;&#177;&#209;&#131;&#208;&#186;&#208;&#176;"><path d="M229.851 91.5416C235.33 97.0203 240.617 96.254 243.835 93.0358C247.053 89.8176 247.82 84.5305 242.341 79.0519C236.862 73.5733 231.537 74.3012 228.319 77.5194C225.101 80.7376 224.373 86.063 229.851 91.5416ZM250.655 70.7382C259.811 79.8948 259.045 91.2351 250.54 99.7404C242.035 108.246 230.694 109.012 221.538 99.8553C212.381 90.6988 213.109 79.3201 221.614 70.8148C230.12 62.3095 241.498 61.5816 250.655 70.7382Z" fill="currentColor"/><path d="M219.933 129.351L211.925 137.359L184.149 109.582L192.156 101.575L205.527 114.946L205.566 114.908L201.045 92.6868L210.163 83.5685L214.224 105.713L238.093 111.192L228.783 120.501L206.102 115.444L206.064 115.482L219.933 129.351Z" fill="currentColor"/><path d="M175.933 145.46C181.412 150.938 186.699 150.172 189.917 146.954C193.135 143.736 193.901 138.449 188.423 132.97C182.944 127.492 177.619 128.219 174.401 131.438C171.182 134.656 170.454 139.981 175.933 145.46ZM196.737 124.656C205.893 133.813 205.127 145.153 196.622 153.659C188.116 162.164 176.776 162.93 167.619 153.774C158.463 144.617 159.191 133.238 167.696 124.733C176.201 116.228 187.58 115.5 196.737 124.656Z" fill="currentColor"/><path d="M156.176 193.108L154.375 194.909L147.479 188.013L148.092 187.4C150.276 185.216 149.241 181.193 140.698 172.037L131.541 162.191L152.574 141.157L180.351 168.933L172.343 176.941L151.463 156.061L145.87 161.654L153.647 170.274C160.313 177.554 163.072 186.212 156.176 193.108Z" fill="currentColor"/><path d="M143.004 206.28L130.936 218.348L103.16 190.572L125.534 168.198L132.392 175.056L118.025 189.423L121.396 192.794L125.879 188.312C132.392 181.799 138.981 178.734 145.763 185.515C152.506 192.258 149.939 199.345 143.004 206.28ZM127.028 198.426L132.43 203.828L136.376 199.882C138.675 197.583 139.058 195.361 137.181 193.484C135.38 191.683 133.273 192.181 131.089 194.365L127.028 198.426Z" fill="currentColor"/><path d="M112.125 237.159L103.16 246.124L99.7116 229.497C95.4589 231.068 90.5167 230.187 86.5322 226.202C79.3679 219.038 82.4712 211.261 89.7505 203.981L100.478 193.254L128.254 221.03L120.247 229.037L111.627 220.417L109.06 222.984L112.125 237.159ZM102.317 217.62L105.573 214.364L98.9453 207.736L95.6888 210.992C93.1219 213.559 93.2368 216.203 95.1908 218.157C97.1447 220.111 99.7499 220.187 102.317 217.62Z" fill="currentColor"/><path d="M227.531 49.7674L199.755 21.9911L221.746 0L228.604 6.85786L214.62 20.8418L218.145 24.3665L231.401 11.1105L238.297 18.0067L225.041 31.2626L228.642 34.864L242.78 20.7268L249.676 27.623L227.531 49.7674Z" fill="currentColor"/><path d="M191.539 57.8686C197.018 63.3472 202.305 62.5809 205.523 59.3627C208.741 56.1445 209.507 50.8575 204.029 45.3788C198.55 39.9002 193.225 40.6281 190.006 43.8463C186.788 47.0646 186.06 52.3899 191.539 57.8686ZM212.342 37.0651C221.499 46.2217 220.733 57.5621 212.227 66.0673C203.722 74.5726 192.382 75.3389 183.225 66.1823C174.069 57.0257 174.797 45.647 183.302 37.1417C191.807 28.6365 203.186 27.9085 212.342 37.0651Z" fill="currentColor"/><path d="M160.166 61.5801L168.173 53.5728L195.95 81.3491L187.942 89.3563L177.445 78.8588L167.905 88.3985L178.403 98.896L170.395 106.903L142.619 79.127L150.626 71.1198L161.009 81.5023L170.549 71.9626L160.166 61.5801Z" fill="currentColor"/><path d="M127.697 121.634C118.694 112.63 118.617 101.826 127.276 93.1677C134.402 86.0417 143.903 84.7391 152.025 90.6392L144.133 98.5314C140.838 96.386 137.16 96.6925 134.249 99.6042C130.762 103.091 130.877 108.109 136.049 113.282C141.26 118.492 146.279 118.607 149.765 115.121C152.677 112.209 152.983 108.301 150.914 105.083L158.768 97.2288C164.707 105.389 163.366 114.929 156.201 122.093C147.543 130.752 136.739 130.675 127.697 121.634Z" fill="currentColor"/><path d="M114.815 162.484L97.1144 124.632L105.888 115.858L143.74 133.559L135.043 142.255L128.99 139.037L120.14 147.887L123.358 153.941L114.815 162.484ZM110.294 129.076L116.041 140.033L121.174 134.899L110.294 129.076Z" fill="currentColor"/><path d="M67.2792 154.467L78.5812 143.165C85.8222 135.924 93.1015 132.323 100.649 139.87C108.196 147.418 104.557 154.659 97.3158 161.9L94.021 165.194L103.063 174.236L95.0554 182.243L67.2792 154.467ZM85.7839 148.912L81.7611 152.935L87.5462 158.72L91.569 154.697C93.8677 152.398 94.3275 150.176 92.3353 148.184C90.3047 146.153 88.0826 146.613 85.7839 148.912Z" fill="currentColor"/><path d="M76.5151 200.784L68.5079 208.791L40.7316 181.015L48.7388 173.007L62.1097 186.378L62.148 186.34L57.6272 164.119L66.7455 155.001L70.8066 177.145L94.675 182.624L85.3652 191.934L62.6844 186.876L62.6461 186.915L76.5151 200.784Z" fill="currentColor"/><path class="site-logo-circle" d="M31.1615 289.578C16.2757 303.874 6.15229 322.075 2.04305 341.905C-2.06619 361.734 0.0564529 382.268 8.11165 400.931C16.1669 419.594 29.8008 435.572 47.2991 446.775C64.7974 458.005 85.3436 464 106.38 464C127.416 464 147.989 458.005 165.487 446.775C182.986 435.545 196.62 419.594 204.675 400.931C212.73 382.268 214.826 361.707 210.716 341.905C206.607 322.075 196.484 303.874 181.598 289.578C161.65 270.427 134.6 259.658 106.38 259.658C78.1592 259.658 51.109 270.427 31.1615 289.578Z" fill="currentColor"/></g></svg><p class="hoy-mark-caption">37-Й МОСКОВСКИЙ МЕЖДУНАРОДНЫЙ ФЕСТИВАЛЬ РЕКЛАМЫ</p></div>
     <div class="hoy-hero-stage">
       <p class="hoy-stage-label">Текущий этап</p>
       <p class="hoy-stage-title reel-status-title">Приём работ открыт</p>
@@ -2009,7 +2110,7 @@ html.reel-dialog-open{overflow:hidden}
     raf = requestAnimationFrame(step);
   }
   function kick(delta){
-    if(document.documentElement.classList.contains('reel-dialog-open')) return;
+    if(document.documentElement.classList.contains('reel-dialog-open') || document.documentElement.classList.contains('menu-open')) return;
     extra += delta;
     if(extra > 260) extra = 260;
     if(extra < -260) extra = -260;
@@ -2026,6 +2127,46 @@ html.reel-dialog-open{overflow:hidden}
   }, { passive: true });
   window.addEventListener('touchstart', function(){ extra = 0; }, { passive: true });
   window.addEventListener('keydown', function(){ extra = 0; });
+})();
+</script>
+
+<script id="hoy-menu-script">
+(function(){
+  var menu = document.getElementById('hoyMenu');
+  var openBtn = document.querySelector('.hoy-menu-btn');
+  if(!menu || !openBtn) return;
+  var closeBtn = menu.querySelector('.hoy-menu-close');
+  var lastFocus = null;
+  function setOpen(open){
+    menu.classList.toggle('is-open', open);
+    menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if('inert' in menu) menu.inert = !open;
+    openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.documentElement.classList.toggle('menu-open', open);
+    if(open){
+      lastFocus = document.activeElement;
+      window.setTimeout(function(){ if(closeBtn) closeBtn.focus(); }, 30);
+    } else if(lastFocus && typeof lastFocus.focus === 'function'){
+      try { lastFocus.focus({preventScroll:true}); } catch(e){ lastFocus.focus(); }
+    }
+  }
+  openBtn.addEventListener('click', function(){ setOpen(!menu.classList.contains('is-open')); });
+  if(closeBtn) closeBtn.addEventListener('click', function(){ setOpen(false); });
+  menu.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if(a) setOpen(false);
+  });
+  document.addEventListener('keydown', function(e){
+    if(!menu.classList.contains('is-open')) return;
+    if(e.key === 'Escape'){ e.preventDefault(); setOpen(false); return; }
+    if(e.key === 'Tab'){
+      var f = menu.querySelectorAll('a[href], button:not([disabled])');
+      if(!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  });
 })();
 </script>
 </body>
