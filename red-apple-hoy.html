@@ -526,6 +526,45 @@ html.reel-dialog-open{overflow:hidden}
     html.reveal-ready .hoy-reveal{opacity:1!important;transform:none!important;transition:none!important}
   }
 
+
+  /* ===== editorial polish: why block, typography, focus ===== */
+  .hoy-section.hoy-stats{padding-top:clamp(64px,6vw,96px);padding-bottom:clamp(56px,6vw,88px)}
+  .hoy-section.hoy-why{padding-top:clamp(64px,6vw,96px)}
+  .hoy-why-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(32px,4.5vw,80px);align-items:center}
+  .hoy-why-title{font-size:clamp(38px,5.1vw,86px);line-height:.94;letter-spacing:-.045em;text-wrap:balance}
+  .hoy-why-title-line{display:block;white-space:nowrap}
+  .hoy-red{color:var(--red)}
+  .hoy-why-intro{max-width:540px;justify-self:end}
+  .hoy-why .hoy-lead{margin:0;max-width:54ch;text-align:left;font-size:clamp(18px,1.45vw,24px);line-height:1.38;letter-spacing:-.015em;color:var(--black);text-wrap:pretty}
+  .hoy-why-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(24px,2.4vw,36px)}
+  .hoy-why-points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.6vw,24px);margin-top:clamp(40px,5vw,76px)}
+  .hoy-why-point{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,2vw,28px);align-items:start;padding:clamp(22px,2.4vw,36px);border:1px solid rgba(0,0,0,.14);border-radius:24px;background:rgba(255,255,255,.56);transition:background-color .25s ease,border-color .25s ease,transform .25s ease}
+  .hoy-why-point:hover{background:rgba(255,255,255,.76);border-color:rgba(0,0,0,.22);transform:translateY(-2px)}
+  .hoy-why-point-num{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:28px;padding:0 10px;border-radius:999px;background:var(--red);color:#000;font-size:10px;font-weight:800;letter-spacing:.08em;line-height:1;font-variant-numeric:tabular-nums}
+  .hoy-why-point h3{margin:0 0 10px;font-size:clamp(20px,1.75vw,28px);line-height:1.04;letter-spacing:-.025em;font-weight:800;text-transform:uppercase;text-wrap:balance}
+  .hoy-why-point p{margin:0;max-width:46ch;font-size:clamp(15px,1.1vw,18px);line-height:1.5;color:#3a3a3a;text-wrap:pretty}
+  .hoy-why .hoy-video-zoom{margin-top:clamp(54px,6vw,96px)}
+  .hoy-display,.hoy-stage-title,.hoy-case-title,.hoy-adv h3,.hoy-juror h3,.hoy-sub-title,.hoy-rev-quote{text-wrap:balance}
+  .hoy-lead,.hoy-adv p,.hoy-case-desc,.hoy-juror p,.hoy-rev-quote,.hoy-sub-contacts p,.hoy-foot-desc,.hoy-hero .hoy-lede{text-wrap:pretty}
+  section[id]{scroll-margin-top:96px}
+  a:not(.hoy-dir):focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+  .pill:active{transform:translateY(0) scale(.98)}
+  @media (max-width:1000px){
+    .hoy-why-top{grid-template-columns:1fr;gap:24px;align-items:start}
+    .hoy-why-intro{justify-self:start;max-width:640px}
+  }
+  @media (max-width:700px){
+    .hoy-section.hoy-stats{padding-top:54px;padding-bottom:46px}
+    .hoy-section.hoy-why{padding-top:56px}
+    .hoy-why-title{font-size:clamp(31px,8.6vw,44px)}
+    .hoy-why-title-line{white-space:normal}
+    .hoy-why .hoy-lead{font-size:17px;line-height:1.42}
+    .hoy-why-points{grid-template-columns:1fr;margin-top:32px}
+    .hoy-why-point{padding:22px 20px;border-radius:20px}
+    .hoy-why-actions .pill{flex:1 1 100%}
+    .hoy-why .hoy-video-zoom{margin-top:42px}
+    section[id]{scroll-margin-top:80px}
+  }
 </style>
 </head>
 <body>
@@ -595,15 +634,31 @@ html.reel-dialog-open{overflow:hidden}
 <!-- ================= WHY ================= -->
 <section class="hoy-section hoy-why" id="why" aria-labelledby="why-title">
   <div class="hoy-wrap">
-    <h2 class="hoy-display center" id="why-title">Не только награда —<br>международная оценка,<br>связи и рост.</h2>
-    <p class="hoy-lead">Red Apple собирает агентства, бренды и жюри в одной точке и даёт работе взгляд со стороны — независимо от того, где и для какого рынка она сделана.</p>
-    <div class="hoy-about-cols">
-      <p>Это не только награда: международная оценка, связи, рост и повод показать работу рынку. Фестиваль даёт работе взгляд со стороны — независимо от того, где и для какого рынка она сделана.</p>
-      <p>Участие помогает сверить уровень, получить обратную связь от практиков индустрии и попасть в архив фестиваля, к которому возвращаются клиенты и редакции.</p>
+    <div class="hoy-why-top">
+      <h2 class="hoy-display hoy-why-title" id="why-title">Зачем участвовать <span class="hoy-why-title-line">в <span class="hoy-red">RedApple?</span></span></h2>
+      <div class="hoy-why-intro">
+        <p class="hoy-lead">Red Apple собирает агентства, бренды и жюри в одной точке и даёт работе взгляд со стороны — независимо от того, где и для какого рынка она сделана.</p>
+        <div class="hoy-why-actions">
+          <a class="pill pill-black" href="#price">Условия участия <span class="plus">→</span></a>
+          <a class="pill pill-line" href="#directions">Выбрать направление</a>
+        </div>
+      </div>
     </div>
-    <div class="hoy-about-actions">
-      <a class="pill pill-black" href="#price">Условия участия <span class="plus">→</span></a>
-      <a class="pill pill-line" href="#directions">Выбрать направление</a>
+    <div class="hoy-why-points">
+      <article class="hoy-why-point">
+        <span class="hoy-why-point-num" aria-hidden="true">01</span>
+        <div>
+          <h3>Оценка и рост</h3>
+          <p>Это не только награда: международная оценка, связи, рост и повод показать работу рынку. Фестиваль даёт работе взгляд со стороны — независимо от того, где и для какого рынка она сделана.</p>
+        </div>
+      </article>
+      <article class="hoy-why-point">
+        <span class="hoy-why-point-num" aria-hidden="true">02</span>
+        <div>
+          <h3>Обратная связь и архив</h3>
+          <p>Участие помогает сверить уровень, получить обратную связь от практиков индустрии и попасть в архив фестиваля, к которому возвращаются клиенты и редакции.</p>
+        </div>
+      </article>
     </div>
     <div class="hoy-video-zoom" id="videoZoom">
       <div class="hoy-video-stage">
