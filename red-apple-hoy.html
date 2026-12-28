@@ -659,9 +659,6 @@ html.reel-dialog-open{overflow:hidden}
   /* ===== subscribe: solid black, compact and more expressive ===== */
   .hoy-section.hoy-subscribe{background:#000!important;color:#fff!important;padding-top:clamp(52px,5vw,76px);padding-bottom:clamp(44px,4.4vw,64px);-webkit-backdrop-filter:none!important;backdrop-filter:none!important;isolation:isolate}
   .hoy-section.hoy-subscribe .hoy-wrap{position:relative;z-index:1}
-  .hoy-sub-rings{position:absolute;right:-12vw;top:50%;width:min(44vw,620px);aspect-ratio:1;transform:translateY(-55%);border:1px solid rgba(255,0,0,.55);border-radius:50%;pointer-events:none;z-index:0}
-  .hoy-sub-rings::before{content:"";position:absolute;inset:12%;border:1px solid rgba(255,0,0,.28);border-radius:50%}
-  .hoy-sub-rings::after{content:"";position:absolute;inset:28%;border:1px solid rgba(255,255,255,.12);border-radius:50%}
   .hoy-sub-grid{grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:clamp(24px,3.8vw,64px);align-items:center}
   .hoy-subscribe .hoy-display{font-weight:300;font-size:clamp(38px,4.5vw,82px);line-height:.98;letter-spacing:-.03em;color:#fff;max-width:760px;text-wrap:balance}
   #subscribe-title::after{content:"";display:inline-block;width:.13em;height:.13em;border-radius:50%;background:var(--red);margin-left:.1em;vertical-align:baseline}
@@ -675,7 +672,7 @@ html.reel-dialog-open{overflow:hidden}
   .hoy-sub-form input:focus{box-shadow:0 0 0 2px var(--red)}
   .hoy-sub-btn{flex:none;width:auto;height:46px;padding:0 22px;border:1px solid var(--red);border-radius:999px;background:var(--red);color:#000;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease}
   .hoy-sub-btn:hover{background:#fff;border-color:#fff;color:#000}
-  .hoy-sub-contacts{display:flex;align-items:center;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-top:clamp(26px,3vw,40px);padding-top:20px;border-top:1px solid rgba(255,255,255,.18)}
+  .hoy-sub-contacts{display:flex;align-items:center;justify-content:flex-end;gap:16px 24px;flex-wrap:wrap;margin-top:clamp(26px,3vw,40px);padding-top:20px;border-top:1px solid rgba(255,255,255,.18)}
   .hoy-sub-contacts p{margin:0;font-size:13px;line-height:1.45;color:rgba(255,255,255,.82)}
   .hoy-sub-links{display:flex;flex-wrap:wrap;gap:8px}
   .hoy-sub-links a{min-height:36px;padding:0 16px;border:1px solid rgba(255,255,255,.4);font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:#fff;transition:background-color .2s ease,color .2s ease,border-color .2s ease}
@@ -693,7 +690,6 @@ html.reel-dialog-open{overflow:hidden}
     .hoy-partner-role{font-size:7.5px;letter-spacing:.05em}
     .hoy-partners-note{margin-top:20px;font-size:14px}
     .hoy-section.hoy-subscribe{padding-top:48px;padding-bottom:44px}
-    .hoy-sub-rings{width:62vw;right:-24vw;top:8%;transform:none;opacity:.65}
     .hoy-subscribe .hoy-display{font-size:clamp(31px,9.2vw,46px);line-height:1}
     .hoy-sub-form{padding:5px;gap:6px;flex-wrap:nowrap}
     .hoy-sub-form input{height:44px;padding:0 13px;font-size:13px}
@@ -776,6 +772,31 @@ html.reel-dialog-open{overflow:hidden}
     .hoy-sub-grid{gap:24px}
     .hoy-sub-aside{padding-top:22px}
     .hoy-sub-contacts{margin-top:30px;padding-top:20px}
+  }
+
+  /* ===== subscribe: animated water waves background ===== */
+  .hoy-sub-waves{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .hoy-sub-wave{position:absolute;left:0;display:block;width:200%;pointer-events:none;will-change:transform;animation:hoySubWaveL 30s linear infinite}
+  .hoy-sub-wave path{fill:none;vector-effect:non-scaling-stroke}
+  .hoy-sub-wave-1{bottom:12%;height:clamp(140px,25vw,240px);opacity:.75;animation-duration:26s}
+  .hoy-sub-wave-1 path{stroke:rgba(255,255,255,.16);stroke-width:1.5}
+  .hoy-sub-wave-2{bottom:-18%;height:clamp(170px,31vw,300px);animation:hoySubWaveR 34s linear infinite}
+  .hoy-sub-wave-2 path{stroke:rgba(255,0,0,.72);stroke-width:2}
+  .hoy-sub-wave-3{top:8%;height:clamp(120px,22vw,210px);opacity:.7;animation-duration:38s}
+  .hoy-sub-wave-3 path{stroke:rgba(255,255,255,.09);stroke-width:1}
+  .hoy-sub-wave-4{bottom:22%;height:clamp(130px,24vw,220px);opacity:.8;animation:hoySubWaveR 44s linear infinite}
+  .hoy-sub-wave-4 path{stroke:rgba(255,0,0,.3);stroke-width:1.25}
+  @keyframes hoySubWaveL{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+  @keyframes hoySubWaveR{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+  @media (max-width:700px){
+    .hoy-sub-contacts{justify-content:flex-start}
+    .hoy-sub-wave-1{height:150px;bottom:8%}
+    .hoy-sub-wave-2{height:170px;bottom:-12%}
+    .hoy-sub-wave-3{height:130px;top:4%}
+    .hoy-sub-wave-4{height:140px;bottom:18%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .hoy-sub-wave{animation:none;transform:none;will-change:auto}
   }
 </style>
 </head>
@@ -1136,7 +1157,12 @@ html.reel-dialog-open{overflow:hidden}
 
 <!-- ================= SUBSCRIBE ================= -->
 <section class="hoy-section hoy-subscribe" id="subscribe" aria-labelledby="subscribe-title">
-  <span class="hoy-sub-rings" aria-hidden="true"></span>
+  <div class="hoy-sub-waves" aria-hidden="true">
+    <svg class="hoy-sub-wave hoy-sub-wave-1" viewBox="0 0 2880 240" preserveAspectRatio="none" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M0 120 C 180 40 540 40 720 120 C 900 200 1260 200 1440 120 C 1620 40 1980 40 2160 120 C 2340 200 2700 200 2880 120"/></svg>
+    <svg class="hoy-sub-wave hoy-sub-wave-2" viewBox="0 0 2880 300" preserveAspectRatio="none" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M0 150 C 180 55 540 55 720 150 C 900 245 1260 245 1440 150 C 1620 55 1980 55 2160 150 C 2340 245 2700 245 2880 150"/></svg>
+    <svg class="hoy-sub-wave hoy-sub-wave-3" viewBox="0 0 2880 220" preserveAspectRatio="none" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M0 110 C 180 180 540 180 720 110 C 900 40 1260 40 1440 110 C 1620 180 1980 180 2160 110 C 2340 40 2700 40 2880 110"/></svg>
+    <svg class="hoy-sub-wave hoy-sub-wave-4" viewBox="0 0 2880 220" preserveAspectRatio="none" focusable="false" xmlns="http://www.w3.org/2000/svg"><path d="M0 110 C 90 48 270 48 360 110 C 450 172 630 172 720 110 C 810 48 990 48 1080 110 C 1170 172 1350 172 1440 110 C 1530 48 1710 48 1800 110 C 1890 172 2070 172 2160 110 C 2250 48 2430 48 2520 110 C 2610 172 2790 172 2880 110"/></svg>
+  </div>
   <div class="hoy-wrap">
     <div class="hoy-sub-grid">
       <h2 class="hoy-display" id="subscribe-title">Подпишись на новости конкурса</h2>
@@ -1151,7 +1177,6 @@ html.reel-dialog-open{overflow:hidden}
       </div>
     </div>
     <div class="hoy-sub-contacts">
-      <p>127018, г. Москва, ул. Полковая,<br>д. 3, стр. 3, 4-й этаж</p>
       <div class="hoy-sub-links"><a href="#subscribe">Блог ADPASS</a><a href="mailto:info@festival.ru">info@festival.ru</a><a href="#subscribe">TELEGRAM</a><a href="#subscribe">ВКОНТАКТЕ</a></div>
     </div>
   </div>
